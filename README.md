@@ -4,7 +4,7 @@ An offline-first TypeScript PWA focused on Chichewa and Nyanja oral heritage in 
 
 ## Focused interface
 
-The original desktop and mobile layout, visual identity, palette and call-and-response entry are retained. The regional Atlas is removed; the original phone navigation now opens Classroom in its place. Source language selection is limited to the Chichewa/Nyanja family. Recording country can be Malawi, Zambia or unspecified; the old regional metadata stays internal for compatibility. Earlier unrelated recordings remain on the original device, accessible from a separate archive, and are not listed or playable in the focused classroom. No language or country is inferred or silently rewritten. English remains an optional human-reviewed translation target. Device backup is not connected; the redesign does not enable cloud preservation or validate ASR.
+The logo-palette review version keeps the simplified Home, Library, Classroom and Collect workspace and draws its colours from the original Pamchenga mark. The regional Atlas is removed. Source language selection is limited to the Chichewa/Nyanja family. Recording country can be Malawi, Zambia or unspecified; the old regional metadata stays internal for compatibility. Earlier unrelated recordings remain on the original device, accessible from a separate archive, and are not listed or playable in the focused classroom. No language or country is inferred or silently rewritten. English remains an optional human-reviewed translation target. Device backup is not connected; the redesign does not enable cloud preservation or validate ASR.
 
 ## Deploy to Netlify
 
