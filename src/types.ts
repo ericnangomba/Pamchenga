@@ -47,6 +47,7 @@ export interface Story {
   learning?: LearningCard;
   transcription?: TranscriptionResult;
   review?: TranscriptReview;
+  translations?: StoryTranslation[];
 }
 export interface Segment {
   start: number;
@@ -69,6 +70,7 @@ export interface LearningCard {
   activity: string;
   sessionsDelivered: number;
   classroomPermission: boolean;
+  classroom?: ClassroomProfile;
 }
 
 export type WhisperModel = "large-v3" | "turbo";
@@ -112,6 +114,7 @@ export interface ReviewSegment {
   note?: string;
 }
 export interface ReviewSignoff {
+  revision?: string;
   reviewer: string;
   role: ReviewerRole;
   confirmedAt: string;
@@ -127,4 +130,49 @@ export interface TranscriptReview {
   updatedAt: string;
   signoff?: ReviewSignoff;
   editedSinceSignoff?: boolean;
+}
+
+/** A human-attested native transcript revision, not independently verified truth. */
+export interface TranslationSource {
+  audioSha256: string;
+  language: string;
+  signoff: ReviewSignoff;
+  segments: {
+    id: string;
+    start: number;
+    end: number;
+    text: string;
+    culturalNote: string;
+  }[];
+}
+export interface StoryTranslation {
+  id: string;
+  revision: string;
+  source: TranslationSource;
+  language: string;
+  translator: string;
+  origin: "human-authored" | "imported-ai-draft";
+  initialDraft: string;
+  text: string;
+  culturalContext: string;
+  unresolved: boolean;
+  updatedAt: string;
+  review?: { reviewer: string; reviewedAt: string; statement: string };
+}
+export type ClassroomStage =
+  "P-Class" | "Lower primary (Standards 1–2)" | "Lower primary (Standards 3–4)";
+export type LearningArea =
+  "Oral Language Development" | "Chichewa" | "English" | "Arts";
+export interface ClassroomProfile {
+  stage: ClassroomStage;
+  area: LearningArea;
+  kind:
+    | "Folktale"
+    | "Proverb"
+    | "Riddle"
+    | "Oral performance"
+    | "Other oral tradition";
+  minutes: number;
+  educator: string;
+  suitable: boolean;
 }

@@ -1,0 +1,152 @@
+{
+  "source": "google/fleurs ny_mw test (CC BY 4.0)",
+  "selection": "first distinct sentence IDs in pinned test TSV; first recording for each ID",
+  "caution": "Read speech; small exploratory sample, not oral storytelling or independent field validation; pretraining overlap unknown.",
+  "model_sha256": "440facfa94ed53cd132aca02db450f36e8fc0cdf2af3c5d80021921df7f18cff",
+  "tokens_sha256": "14aab5cabf425ea1a5efdce2bcb74a24f836947baeab52cfb720eacd28492974",
+  "tsv_sha256": "bc14e15ab99e5f2abe729565429c942d80946a50e0ef82ad04af68899335da6a",
+  "dataset_archive_sha256": "f7a816ab288f9d6eacc5c37bc5cf587c3a42e6f3114628272b1c45afd33bd21a",
+  "runtime": "sherpa-onnx 2.0.4, CPU 2 threads",
+  "clips": [
+    {
+      "sentence_id": "1983",
+      "filename": "11477310912549336447.wav",
+      "duration_s": 28.5,
+      "inference_s": 26.295,
+      "ref_words": 35,
+      "word_errors": 21,
+      "ref_chars": 222,
+      "char_errors": 24,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1824",
+      "filename": "11823742134999991521.wav",
+      "duration_s": 28.26,
+      "inference_s": 26.798,
+      "ref_words": 31,
+      "word_errors": 24,
+      "ref_chars": 172,
+      "char_errors": 25,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1897",
+      "filename": "11871169710006975068.wav",
+      "duration_s": 17.28,
+      "inference_s": 14.204,
+      "ref_words": 17,
+      "word_errors": 5,
+      "ref_chars": 101,
+      "char_errors": 1,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1909",
+      "filename": "12103639188878713971.wav",
+      "duration_s": 15.3,
+      "inference_s": 10.687,
+      "ref_words": 20,
+      "word_errors": 9,
+      "ref_chars": 119,
+      "char_errors": 8,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1796",
+      "filename": "12242284257682006986.wav",
+      "duration_s": 18.84,
+      "inference_s": 13.672,
+      "ref_words": 15,
+      "word_errors": 1,
+      "ref_chars": 95,
+      "char_errors": 2,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1779",
+      "filename": "14179043511143684685.wav",
+      "duration_s": 11.94,
+      "inference_s": 11.917,
+      "ref_words": 13,
+      "word_errors": 13,
+      "ref_chars": 82,
+      "char_errors": 82,
+      "empty_output": true
+    },
+    {
+      "sentence_id": "1866",
+      "filename": "17261307029824941748.wav",
+      "duration_s": 13.44,
+      "inference_s": 10.69,
+      "ref_words": 14,
+      "word_errors": 11,
+      "ref_chars": 98,
+      "char_errors": 12,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1995",
+      "filename": "1937891407890975373.wav",
+      "duration_s": 17.88,
+      "inference_s": 11.266,
+      "ref_words": 18,
+      "word_errors": 13,
+      "ref_chars": 133,
+      "char_errors": 7,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1807",
+      "filename": "2473966429697908345.wav",
+      "duration_s": 22.56,
+      "inference_s": 16.59,
+      "ref_words": 26,
+      "word_errors": 9,
+      "ref_chars": 180,
+      "char_errors": 12,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1719",
+      "filename": "2978663390224258497.wav",
+      "duration_s": 15.54,
+      "inference_s": 13.743,
+      "ref_words": 18,
+      "word_errors": 11,
+      "ref_chars": 112,
+      "char_errors": 10,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1701",
+      "filename": "5812732831750192964.wav",
+      "duration_s": 16.92,
+      "inference_s": 17.67,
+      "ref_words": 17,
+      "word_errors": 9,
+      "ref_chars": 86,
+      "char_errors": 6,
+      "empty_output": false
+    },
+    {
+      "sentence_id": "1871",
+      "filename": "6801561323338065858.wav",
+      "duration_s": 5.94,
+      "inference_s": 4.328,
+      "ref_words": 9,
+      "word_errors": 8,
+      "ref_chars": 64,
+      "char_errors": 11,
+      "empty_output": false
+    }
+  ],
+  "aggregate": {
+    "count": 12,
+    "wer": 0.575107296137339,
+    "cer": 0.1366120218579235,
+    "audio_seconds": 212.4,
+    "inference_seconds": 177.86,
+    "empty_outputs": 1
+  }
+}
