@@ -24,7 +24,7 @@ The first audience is educators in pre-primary P-Class and lower primary, with a
 - Same original hash before and after review, translations and lesson preparation.
 - Offline classroom mode opens on modest Android phones, without account creation or internet.
 - No unreviewed translation offered to a class or as a shareable translation; withdrawal blocks local classroom/export controls. Existing distributed copies cannot be recalled.
-- Teacher can select stage, learning area, oral heritage type, duration and suitability; printed/offline handout retains credit and restrictions. Class sessions and consent are local attestations only.
+- Teacher can select a saved or newly imported permissioned recording, class range and suitability and open the audio-only classroom directly. Optional learning cards retain learning area, oral heritage, duration and reviewed suitability; credited handouts retain restrictions and require separate permission. Class sessions and consent are local attestations only.
 - Real educator and adult storyteller feedback, class-appropriate reviewed material, current syllabus mapping and storage/recovery plan demonstrated before a wider deployment. Never label the app an approved curriculum product before formal approval.
 
 ## Extend to Zambia with local custodians

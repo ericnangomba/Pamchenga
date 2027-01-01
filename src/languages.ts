@@ -31,3 +31,21 @@ export function captureSpeechMetadata(
     ...(variety ? { speechVariety: variety } : {}),
   };
 }
+
+/** Preserve the storyteller's own label within the Chichewa/Nyanja family. */
+export const focusLanguages = [
+  "Chichewa",
+  "Nyanja",
+  "Cinyanja",
+  "Chinyanja",
+  "Chewa",
+] as const;
+export function requireFocusLanguage(value: string) {
+  if (!focusLanguages.some((x) => x === value))
+    throw Error("Choose Chichewa or a Nyanja/Chewa language label.");
+  return value;
+}
+export const isFocusStory = (story: Pick<Story, "language">) =>
+  speechResearchFamily(story.language) === "nya";
+export const focusLanguageOptions = () =>
+  focusLanguages.map((x) => `<option>${x}</option>`).join("");

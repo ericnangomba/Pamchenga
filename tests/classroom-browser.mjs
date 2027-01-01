@@ -44,20 +44,16 @@ for (const { width, mobile, country } of [
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  if (mobile) {
-    await page.locator("#a-drum").click();
-    await page.locator("#a-entry").waitFor({ state: "hidden" });
-  }
-  const openClass = () =>
-    page
-      .locator(mobile ? '[data-act="classroom"]' : "#desktop-classroom")
-      .click();
-  const openStory = () =>
-    page
-      .locator(mobile ? ".a-tile" : ".story-card")
-      .first()
-      .click();
+  const openClass = () => page.locator("#desktop-classroom").click();
+  const openStory = () => page.locator(".story-card").first().click();
   const cls = page.locator("#classroom-dialog");
+  const selectStory = async () => {
+    await cls.locator("#classroom-story").selectOption({ index: 1 });
+    await cls.locator("#classroom-stage").selectOption(country + "|" + stage);
+    await cls.locator('[name="suitable"]').check();
+    await cls.locator("#classroom-open").click();
+    await expect(cls.locator("#classroom-audio")).toBeVisible();
+  };
   const tr = page.locator("#translation-dialog");
   const det = page.locator("#detail-dialog");
   const rv = page.locator("#review-dialog");
@@ -72,7 +68,7 @@ for (const { width, mobile, country } of [
   await page.getByLabel("Story title").fill("Synthetic lesson");
   await page.getByLabel("Storyteller", { exact: true }).fill("Test Teller");
   await page.getByLabel("Location", { exact: true }).fill("Test location");
-  await page.getByLabel("Language", { exact: true }).fill(language);
+  await page.getByLabel("Language", { exact: true }).selectOption(language);
   if (zambia) {
     await page.locator('[name="sourceCountry"]').selectOption("Zambia");
     await page
@@ -88,6 +84,12 @@ for (const { width, mobile, country } of [
   ])
     await capture.getByRole("checkbox", { name: re }).check();
   await page.getByRole("button", { name: "Save story on this device" }).click();
+  // No card or transcription needed for playback.
+  await openClass();
+  await expect(cls).toContainText("1 classroom-ready story");
+  await selectStory();
+  await expect(cls.locator("#classroom-export")).toHaveCount(0);
+  await cls.locator("#classroom-close").click();
   await openStory();
   await det.locator("#open-translations").click();
   await expect(tr).toContainText("First listen to and confirm");
@@ -125,12 +127,7 @@ for (const { width, mobile, country } of [
   );
   await det.locator("#close-detail").click();
   await openClass();
-  await cls
-    .locator("#classroom-country")
-    .selectOption(zambia ? "Malawi" : "Zambia");
-  await expect(cls.locator("[data-classroom-story]")).toHaveCount(0);
-  await cls.locator("#classroom-country").selectOption(country);
-  await cls.locator("[data-classroom-story]").click();
+  await selectStory();
   await expect(cls).toContainText("Teach using the original voice only");
   await expect(cls).toContainText(language);
   await expect(cls.locator("#classroom-translation option")).toHaveCount(1);
@@ -150,7 +147,7 @@ for (const { width, mobile, country } of [
   await rv.waitFor({ state: "hidden" });
   await det.locator("#open-translations").click();
   await expect(tr.locator("#translation-form")).toBeVisible();
-  await tr.locator('[name="language"]').fill(targetLanguage);
+  await tr.locator('[name="language"]').selectOption(targetLanguage);
   await tr.locator('[name="translator"]').fill("Test Author");
   await tr.locator('[name="origin"]').selectOption("imported-ai-draft");
   await tr.locator('[name="text"]').fill("Synthetic translation draft");
@@ -194,7 +191,7 @@ for (const { width, mobile, country } of [
   await context.setOffline(true);
   await page.reload();
   await openClass();
-  await cls.locator("[data-classroom-story]").click();
+  await selectStory();
   await expect(cls.locator("#classroom-translation option")).toHaveCount(2);
   await cls
     .locator("#classroom-translation")
@@ -207,6 +204,7 @@ for (const { width, mobile, country } of [
     await cls.evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
     `classroom overflow ${width}`,
   );
+  await cls.getByText("Optional learning card & handout").click();
   const downloaded = page.waitForEvent("download");
   await cls.locator("#classroom-export").click();
   const handout = await downloaded;
@@ -235,7 +233,7 @@ for (const { width, mobile, country } of [
   await tr.locator("#translation-close").click();
   await det.locator("#close-detail").click();
   await openClass();
-  await cls.locator("[data-classroom-story]").click();
+  await selectStory();
   await expect(cls.locator("#classroom-translation option")).toHaveCount(1);
   await cls.locator("#classroom-close").click();
   // Withdrawal of teach consent removes classroom listing.
@@ -250,6 +248,103 @@ for (const { width, mobile, country } of [
   );
   await det.locator("#close-detail").click();
   await openClass();
+  await expect(cls).toContainText("0 classroom-ready stories");
+  await cls
+    .locator("#classroom-file")
+    .setInputFiles({ name: "same.wav", mimeType: "audio/wav", buffer: audio });
+  await expect(cls).toContainText("already exists and is unavailable");
+  await expect(cls.locator('[name="permission-teach"]')).toHaveCount(0);
+  const second = Buffer.from(audio);
+  second[44] = 1;
+  await cls.locator("#classroom-file").setInputFiles({
+    name: "new-fixture.wav",
+    mimeType: "audio/wav",
+    buffer: second,
+  });
+  await cls.locator('[name="storyteller"]').fill("Second test teller");
+  await cls.locator('[name="language"]').selectOption(language);
+  await cls.locator("#classroom-stage").selectOption(country + "|" + stage);
+  await cls.locator('[name="suitable"]').check();
+  await cls.locator('[name="permission-store"]').check();
+  await cls.locator("#classroom-open").click();
+  await expect(cls.locator("#classroom-audio")).toHaveCount(0);
+  await cls.locator('[name="permission-teach"]').check();
+  await cls.locator("#classroom-open").click();
+  await expect(cls.locator("#classroom-audio")).toBeVisible();
+  await expect(cls.locator("#classroom-title")).toHaveText("new-fixture");
+  await expect(cls.locator("#classroom-export")).toHaveCount(0);
+  const fresh = await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const r = indexedDB.open("pamchenga", 2);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = reject;
+    });
+    const records = await new Promise((resolve, reject) => {
+      const r = db.transaction("stories").objectStore("stories").getAll();
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = reject;
+    });
+    db.close();
+    const item = records.find((r) => r.title === "new-fixture");
+    const actual = Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", await item.audio.arrayBuffer()),
+      ),
+      (x) => x.toString(16).padStart(2, "0"),
+    ).join("");
+    return {
+      count: records.length,
+      hash: item.audioSha256,
+      actual,
+      permissions: item.consent.permissions,
+    };
+  });
+  assert.equal(fresh.count, 2);
+  const expectedHash = createHash("sha256").update(second).digest("hex");
+  assert.equal(fresh.hash, expectedHash);
+  assert.equal(fresh.actual, expectedHash);
+  assert.deepEqual(fresh.permissions, {
+    record: false,
+    store: true,
+    share: false,
+    backup: false,
+    teach: true,
+    commercial: false,
+  });
+  await cls.locator("#classroom-close").click();
+  await page.reload();
+  await openClass();
+  await selectStory();
+  await expect(cls.locator("#classroom-title")).toHaveText("new-fixture");
+  await cls.locator("#classroom-audio").evaluate(async (a) => {
+    await a.play();
+  });
+  await expect
+    .poll(() => cls.locator("#classroom-audio").evaluate((a) => a.currentTime))
+    .toBeGreaterThan(0);
+  // Simulate the rights holder consent update arriving in another local window while presenting.
+  await page.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const r = indexedDB.open("pamchenga", 2);
+      r.onsuccess = () => resolve(r.result);
+      r.onerror = reject;
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction("stories", "readwrite"),
+        store = tx.objectStore("stories");
+      const r = store.getAll();
+      r.onsuccess = () => {
+        const item = r.result.find((x) => x.title === "new-fixture");
+        item.consent.permissions.teach = false;
+        store.put(item);
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = reject;
+    });
+    db.close();
+  });
+  await expect(cls.locator("#classroom-audio")).toHaveCount(0);
+  await expect(cls).toContainText("permissions or reviewed materials changed");
   await expect(cls).toContainText("0 classroom-ready stories");
   await cls.locator("#classroom-close").click();
   assert.deepEqual(errors, []);

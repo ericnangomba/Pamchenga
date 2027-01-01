@@ -114,7 +114,7 @@ try {
   await page
     .getByLabel("Location", { exact: true })
     .fill("Kawale, Lilongwe, Malawi");
-  await page.getByLabel("Language", { exact: true }).fill("Chichewa");
+  await page.getByLabel("Language", { exact: true }).selectOption("Chichewa");
   await captureForm.getByLabel("Person giving consent").fill("Storyteller");
   await captureForm
     .getByLabel("Attribution wording", { exact: true })
@@ -279,6 +279,7 @@ try {
   await page.getByRole("button", { name: "Close", exact: true }).last().click();
   await page.reload();
   await page.locator(".story-card").waitFor();
+  await page.locator(".heritage-tools summary").click();
   assert.equal(await page.locator("#lessons-count").innerText(), "1");
   assert.equal(await page.locator("#sessions-count").innerText(), "2");
   await page.locator(".story-card").click();
@@ -350,11 +351,11 @@ try {
   wav.writeUInt32LE(16000, 40);
   await page
     .locator("#audio-file")
-    .setInputFiles({ name: "Hadithi.wav", mimeType: "audio/wav", buffer: wav });
+    .setInputFiles({ name: "Nthano.wav", mimeType: "audio/wav", buffer: wav });
   await page.getByLabel("Storyteller", { exact: true }).fill("Amina");
-  await page.getByLabel("Location", { exact: true }).fill("Mombasa, Kenya");
-  await page.getByLabel("Region", { exact: true }).selectOption("East Africa");
-  await page.getByLabel("Language", { exact: true }).fill("Kiswahili");
+  await page.getByLabel("Location", { exact: true }).fill("Chipata, Zambia");
+  await page.locator('[name="sourceCountry"]').selectOption("Zambia");
+  await page.getByLabel("Language", { exact: true }).selectOption("Cinyanja");
   await captureForm.getByLabel("Person giving consent").fill("Storyteller");
   await captureForm
     .getByRole("checkbox", { name: /Permission to record this story/ })
@@ -375,7 +376,7 @@ try {
     .check();
   await captureForm
     .getByLabel("Attribution wording", { exact: true })
-    .fill("Amina and the Mombasa circle");
+    .fill("Amina and the Chipata circle");
   await captureForm
     .getByLabel("Benefit conditions", { exact: true })
     .fill("Return a copy before publication.");
@@ -416,7 +417,7 @@ try {
             .objectStore("stories")
             .getAll();
           g.onsuccess = () =>
-            resolve(g.result.find((x) => x.title === "Hadithi")?.duration);
+            resolve(g.result.find((x) => x.title === "Nthano")?.duration);
         };
       }),
   );
@@ -424,19 +425,19 @@ try {
     importedDuration > 0.5,
     `imported wav duration should be measured, got ${importedDuration}`,
   );
-  await page.getByRole("button", { name: "East Africa", exact: true }).click();
+  await page.getByRole("button", { name: "Zambia", exact: true }).click();
   assert.equal(await page.locator(".story-card").count(), 1);
-  assert.match(await page.locator(".story-card").innerText(), /Hadithi/);
+  assert.match(await page.locator(".story-card").innerText(), /Nthano/);
   await page.getByRole("button", { name: "All stories", exact: true }).click();
   await page.getByRole("searchbox").fill("Padangokhala");
   assert.equal(await page.locator(".story-card").count(), 1);
   await page.getByRole("searchbox").fill("");
   // These protection checks continue in the same offline context.
-  await page.locator(".story-card").filter({ hasText: "Hadithi" }).click();
+  await page.locator(".story-card").filter({ hasText: "Nthano" }).click();
   const detail = page.locator("#detail-dialog");
   let consentEditor = detail.locator("#consent-update-form");
   await expect(detail.locator("#consent-summary")).toContainText(
-    "Amina and the Mombasa circle",
+    "Amina and the Chipata circle",
   );
   await expect(
     consentEditor.getByLabel("Benefit conditions", { exact: true }),
@@ -474,7 +475,7 @@ try {
   assert.equal(ownPassport["pam:permissions"].share, false);
   assert.equal(
     ownPassport["pam:attributionWording"],
-    "Amina and the Mombasa circle",
+    "Amina and the Chipata circle",
   );
   assert.equal(
     ownPassport["pam:benefitConditions"],
@@ -553,7 +554,7 @@ try {
   );
   await detail.locator("#close-detail").click();
   await page.reload();
-  await page.locator(".story-card").filter({ hasText: "Hadithi" }).click();
+  await page.locator(".story-card").filter({ hasText: "Nthano" }).click();
   consentEditor = detail.locator("#consent-update-form");
   await expect(
     consentEditor.getByRole("checkbox", {
@@ -565,7 +566,7 @@ try {
   ).toHaveValue("Agreed fee and review before commercial publication.");
   await expect(
     consentEditor.getByLabel("Attribution wording", { exact: true }),
-  ).toHaveValue("Amina and the Mombasa circle");
+  ).toHaveValue("Amina and the Chipata circle");
   await expect(detail.locator("#consent-summary")).toContainText(
     "download requests recorded on this device: 1",
   );
@@ -584,7 +585,7 @@ try {
       const store = tx.objectStore("stories");
       const request = store.getAll();
       request.onsuccess = () => {
-        const story = request.result.find((s) => s.title === "Hadithi");
+        const story = request.result.find((s) => s.title === "Nthano");
         story.consent = {
           version: 1,
           giver: "Amina",
@@ -607,7 +608,7 @@ try {
     db.close();
   });
   await page.reload();
-  await page.locator(".story-card").filter({ hasText: "Hadithi" }).click();
+  await page.locator(".story-card").filter({ hasText: "Nthano" }).click();
   await expect(detail.locator("#consent-summary")).toContainText(
     "Commercial use needs review",
   );

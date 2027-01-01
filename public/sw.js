@@ -1,5 +1,5 @@
 import { validateWhisperResponse } from "/whisper-result.js";
-const CACHE = "pamchenga-v9";
+const CACHE = "pamchenga-v11";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {

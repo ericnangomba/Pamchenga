@@ -2,14 +2,14 @@
 
 ## Who benefits and how
 
-The initial intended beneficiaries are teachers and community facilitators working with Chichewa-speaking learners in Malawi, especially where mobile data is costly or connectivity intermittent. Elders and storytellers receive explicit attribution and retain the original recording and selected community license. The same workflow can support the app's other African languages and regions, with locally authored interpretation.
+The initial intended beneficiaries are teachers and community facilitators working with Chichewa-speaking learners in Malawi, especially where mobile data is costly or connectivity intermittent. Elders and storytellers receive explicit attribution and retain the original recording and selected community license. The focused edition supports the Chichewa/Nyanja family in Malawi and Zambia, with locally authored interpretation.
 
 ## Concrete classroom journey
 
 1. With permission, a facilitator records or imports an elder's story and credits its source.
 2. The original audio and metadata are saved on the device for offline playback.
-3. The teacher writes a learning objective, a native proverb and its meaning, a discussion question and a short activity. These are human-authored materials, not automated cultural judgments.
-4. The teacher records separate permission for classroom use before exporting a credited Markdown handout.
+3. The teacher opens Classroom, chooses the consented recording or imports an audio file, selects the class range, and confirms suitability before playing the original.
+4. Optionally the teacher writes a learning objective, native proverb, meaning, discussion question and activity and prepares a credited handout under its separate permission and suitability gates. These are human-authored materials, not automated cultural judgments.
 5. Learners listen, discuss the proverb in their own language, and retell or illustrate its lesson. The facilitator can record the number of sessions delivered.
 6. When hosted on Netlify or another HTTPS static host, the facilitator can install the PWA and revisit cached assets offline. Stories and lesson cards remain local to that browser; public hosting does not publish private recordings.
 
@@ -37,7 +37,7 @@ Storytellers can receive a ZIP of their original and unsigned passport through a
 
 The 2026/27 Malawi government programme-based budget (p. 186) reports MIE work on four P-Class learning areas: oral language development, English, Chichewa and Arts. Pamchenga makes them selectable as proposed teaching areas (not official approval). For lower primary the selected learning area still needs mapping to the relevant school syllabus, under educators' guidance. [Government budget](https://finance.gov.mw/documents/uploads/2026-06/Doc_52026-27ProgramBasedBudgetDocument-SubventedOrganisations.pdf#page=186). Malawi has also documented [Chewa, Tumbuka and Nkhonde folktales and proverbs](https://ich.unesco.org/en/assistances/safeguarding-of-nkhonde-tumbuka-and-chewa-proverbs-and-folktales-01060) through an earlier UNESCO-supported effort. This is precedent, not a partnership with Pamchenga.
 
-The teacher's classroom library filters to stories with current teaching permission, suitable class stage and educator review; it supports audio-only instruction and optional separately reviewed translations to reach a wider audience. No individual learner accounts or child recordings are required. Teacher reviews and named translation attestations are local self-reports, not verified identity or guarantees of correctness. Start with 10–20 actual consented and community-reviewed stories (not shipped as fictional examples), two willing schools and approved educators, with an educator review of age suitability, dialects, cultural meaning, and curriculum mapping. Evaluate time needed to prepare a class, successful offline sessions, listening/retelling and teacher feedback in aggregate. Do not gather identifiable learner details in the pilot without appropriate authorization and protections. No field trial, measured benefits or approval has occurred yet.
+The classroom selector lists saved stories with current teaching permission; teachers select a class range and attest suitability for the session. A separately reviewed learning card, handout and current human-reviewed translations are optional. Quick imports preserve original audio and require express permission to store and teach. No individual learner accounts or child recordings are required. Teacher reviews and named translation attestations are local self-reports, not verified identity or guarantees of correctness. Start with 10–20 actual consented and community-reviewed stories (not shipped as fictional examples), two willing schools and approved educators, with an educator review of age suitability, dialects, cultural meaning, and curriculum mapping. Evaluate time needed to prepare a class, successful offline sessions, listening/retelling and teacher feedback in aggregate. Do not gather identifiable learner details in the pilot without appropriate authorization and protections. No field trial, measured benefits or approval has occurred yet.
 
 ## Zambia extension
 

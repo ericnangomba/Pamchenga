@@ -1,6 +1,5 @@
 import "./style.css";
-import "./afro.css";
-import { mountShell } from "./afro-shell";
+import "./review.css";
 import { openReview } from "./review-ui";
 import { openTranslations } from "./translation-ui";
 import { openClassroom } from "./classroom-ui";
@@ -8,8 +7,12 @@ import {
   captureSpeechMetadata,
   sourceDescription,
   speechResearchFamily,
+  focusLanguageOptions,
+  requireFocusLanguage,
+  isFocusStory,
 } from "./languages";
 import "./classroom.css";
+import "./focus.css";
 import {
   consentFields,
   consentSummaryHtml,
@@ -43,19 +46,13 @@ import {
 } from "./storage";
 import { hashAudio } from "./agents/provenance-agent";
 import { tagTranscriptOpenings } from "./agents/opening-agent";
-import type { Story, Region } from "./types";
+import type { Story } from "./types";
 const app = document.querySelector<HTMLDivElement>("#app")!;
-const icons = {
-  circle: "◉",
-  record: "●",
-  library: "▤",
-  compass: "◎",
-  shield: "◇",
-};
 let stories: Story[] = [];
 let filter = "All stories";
 let search = "";
-let current = "My circle";
+let current = "Home";
+let legacy = false;
 let recorder: MediaRecorder | undefined;
 let stream: MediaStream | undefined;
 let chunks: Blob[] = [];
@@ -85,19 +82,7 @@ const clock = (s: number) =>
     .padStart(2, "0")}:${Math.floor(s % 60)
     .toString()
     .padStart(2, "0")}`;
-app.innerHTML = `<aside class="sidebar"><a class="brand" href="/" aria-label="Pamchenga home"><img src="/icon.svg" alt=""><span>Pamchenga<small>THE DIGITAL SAND CIRCLE</small></span></a><div class="nav-label">YOUR GATHERING PLACE</div><nav>${[
-  ["My circle", icons.circle],
-  ["Story collection", icons.library],
-  ["Cultural atlas", icons.compass],
-  ["Story passports", icons.shield],
-]
-  .map(
-    ([name, icon]) =>
-      `<button class="nav-item ${name === "My circle" ? "active" : ""}" data-nav="${name}"><span>${icon}</span>${name}${name === "Story collection" ? '<b id="nav-count">0</b>' : ""}</button>`,
-  )
-  .join(
-    "",
-  )}</nav><button id="desktop-classroom" class="nav-item"><span>▤</span>Classroom</button><div class="sidebar-note"><div class="little-circle">✳</div><h3>Every voice belongs.</h3><p>A story shared is a thread that connects generations.</p><span>ROOTED IN UBUNTU</span></div><div class="profile"><div class="avatar">Y</div><div>Your sand circle<small>Personal collection · This device</small></div><span>⌄</span></div></aside><div class="workspace"><header><div class="breadcrumb">Your gathering place <span>/</span> <strong id="crumb">My circle</strong></div><div class="header-right"><span id="connection" class="status"><i></i> Online · local-first</span><button id="install" class="quiet" hidden>Install app →</button><div class="avatar small">Y</div></div></header><main><section class="page-heading"><div><div class="eyebrow">A PLACE FOR OUR STORIES</div><h1 id="page-title">Welcome to your circle<span>.</span></h1><p>Gather the voices of today. Keep the wisdom for tomorrow.</p></div><button class="button primary" id="new-record"><span>＋</span> Record a story</button></section><section class="hero"><div class="hero-copy"><div class="hero-label"><span></span> OUR STORIES. OUR ROOTS. OUR FUTURE.</div><h2>Before there were books,<br>there was a circle.</h2><p>From the first “Padangokhala!” to the last lesson,<br>preserve every voice, song, and moment in between.</p><button class="button sand" id="hero-record">● &nbsp; Start your first story <span>→</span></button><div class="hero-foot">◌ &nbsp; Made to gather stories, even offline.</div></div><div class="circle-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><div class="orbit o4"></div><div class="orbit o5"></div><div class="sun"></div><div class="flame f1"></div><div class="flame f2"></div><span class="person p1"></span><span class="person p2"></span><span class="person p3"></span><span class="person p4"></span><span class="person p5"></span><span class="person p6"></span><span class="art-caption">PAMCHENGA · TOGETHER IN THE SAND</span></div></section><section class="stats"><div><span class="stat-icon">▤</span><div><strong id="story-total">0</strong><span>Stories preserved</span></div><small>Our living archive</small></div><div><span class="stat-icon">◷</span><div><strong id="minutes-total">0 min</strong><span>Voices captured</span></div><small>Every moment matters</small></div><div><span class="stat-icon">◎</span><div><strong id="language-total">0</strong><span>Languages celebrated</span></div><small>In their own words</small></div></section><section id="collection"><div class="collection-heading"><div><h2 id="collection-title">Around the circle</h2><p id="collection-subtitle">Your stories, safe and close to home.</p></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find a story…" aria-label="Find a story"></label></div><div class="filter-row"><div class="tabs">${["All stories", "Southern Africa", "East Africa", "Central Africa", "West Africa"].map((s, i) => `<button data-filter="${s}" class="tab ${i === 0 ? "selected" : ""}">${s}</button>`).join("")}</div><button id="import" class="quiet">↑ &nbsp; Import audio</button><input type="file" id="audio-file" accept="audio/*" hidden></div><div id="story-grid" class="story-grid"></div></section><section class="values"><div><span>⌁</span><div><h3>Keep the whole story</h3><p>The opening chants. The laughter. The songs.</p></div></div><div><span>▧</span><div><h3>Yours, wherever you are</h3><p>Saved on your device. Ready without internet.</p></div></div><div><span>◇</span><div><h3>A traceable beginning</h3><p>Original audio fingerprinted at capture.</p></div></div></section><footer><span>Pamchenga <b>·</b> A living memory, carried together.</span><span>Built on community. Rooted in Africa. <span class="footer-mark">✳</span></span></footer></main></div><div id="toast" role="status"></div><dialog id="capture-dialog"><form id="capture-form"><div class="dialog-top"><span class="eyebrow">ADD TO THE CIRCLE</span><button type="button" class="close" data-close="capture-dialog" aria-label="Close">×</button></div><h2>Every story starts with a voice.</h2><p class="muted">Record with the storyteller’s permission. Rituals and ambient sounds are preserved.</p><div class="recorder"><div class="record-orb" id="record-orb">●</div><strong id="record-time">00:00</strong><span id="record-status">Take a moment. Gather your circle.</span><button type="button" id="toggle-record" class="button primary">Start recording</button></div><label>Story title<input name="title" required maxlength="160" placeholder="Give this memory a name"></label><div class="form-row"><label>Storyteller<input name="storyteller" required maxlength="120" placeholder="Who carries this story?"></label><label>Location<input name="location" required maxlength="160" placeholder="Village, city, country"></label></div><div class="form-row"><label>Region<select aria-label="Region" name="region"><option>Southern Africa</option><option>East Africa</option><option>Central Africa</option><option>West Africa</option></select></label><label>Language<input aria-label="Language" name="language" required maxlength="80" placeholder="Any language or dialect" list="languages"><datalist id="languages"><option>Afrikaans</option><option>Akan (Twi)</option><option>Amharic</option><option>Bambara</option><option>Bemba</option><option>Chichewa</option><option>Cinyanja</option><option>Chinyanja</option><option>Fula (Fulfulde)</option><option>Hausa</option><option>Igbo</option><option>isiXhosa</option><option>isiZulu</option><option>Kikongo</option><option>Kikuyu</option><option>Kinyarwanda</option><option>Kirundi</option><option>Kiswahili</option><option>Lingala</option><option>Luganda</option><option>Luo</option><option>Mandinka</option><option>Nyanja</option><option>Oromo</option><option>Sango</option><option>Sesotho</option><option>Setswana</option><option>Shona</option><option>Somali</option><option>Tigrinya</option><option>Tshiluba</option><option>Tumbuka</option><option>Wolof</option><option>Yoruba</option></datalist></label></div><p class="muted small-text">Region is only where the story is gathered. Language is open: type the storyteller's own name for it. The suggestions are not a limit. Chichewa and Nyanja labels are kept exactly as chosen.</p><div class="form-row"><label>Recording country (optional)<select name="sourceCountry"><option value="">Not specified</option><option>Malawi</option><option>Zambia</option><option>Other</option></select></label><label>Spoken variety (optional)<input name="speechVariety" maxlength="120" placeholder="Self-described dialect or local variety"></label></div><label>Community license<select aria-label="Community license" name="license"><option>Community Tribal Copyright</option><option>CC BY-NC-SA 4.0</option></select></label>${consentFields()}<p id="capture-error" class="error" role="alert"></p><button id="save" class="button primary wide" type="submit" disabled>Save story on this device</button></form></dialog><dialog id="detail-dialog"><div id="detail"></div></dialog>`;
+app.innerHTML = `<header class="heritage-header"><a class="heritage-brand" href="/" aria-label="Pamchenga home"><img src="/icon.svg" alt=""><span><b>Pamchenga</b><small>AFRICAN ORAL HERITAGE & LEARNING</small></span></a><nav class="heritage-nav" aria-label="Main navigation"><button data-nav="Home" class="active"><span>⌂</span>Home</button><button data-nav="Library"><span>▤</span>Library</button><button id="desktop-classroom"><span>◉</span>Classroom</button><button id="new-record"><span>●</span>Collect</button></nav><div class="heritage-status"><span id="connection" class="status"><i></i> Local collection</span><button id="install" class="quiet" hidden>Install app</button></div></header><div class="workspace"><main class="heritage-main"><section id="home-panel"><div class="heritage-intro"><span class="eyebrow">MALAWI & ZAMBIA · ORAL HERITAGE</span><h1>Every story deserves<br>to be remembered.</h1><p>Preserve Chichewa and Nyanja in the storyteller’s own voice. Carry the wisdom of yesterday into tomorrow’s classroom.</p><div class="ritual"><span>PADANGOKHALA</span><i></i><span>TILI TONSE</span></div><div class="heritage-seal" aria-hidden="true"><div></div><div></div><div></div><img src="/icon.svg" alt=""></div></div><div class="heritage-paths"><article class="path-card collect-path"><div class="path-kicker">01 / PRESERVE</div><h2>Collect a story</h2><p>Record an elder’s voice or import an existing recording, with the storyteller’s permission.</p><div class="path-actions"><button class="button primary" id="hero-record">Record a story</button><button class="button secondary" id="hero-import">Import audio</button></div></article><article class="path-card class-path"><div class="path-kicker">02 / PASS IT ON</div><h2>Open classroom</h2><p>Choose a recording and the class range. Listen together, even offline.</p><button class="button primary" id="home-classroom">Open classroom</button></article></div><div class="heritage-stats"><div><strong id="story-total">0</strong><span>Stories collected</span></div><div><strong id="minutes-total">0 min</strong><span>Original voices</span></div><div><strong id="language-total">0</strong><span>Language labels</span></div><div class="storage-state"><b>Device storage</b><span>Cloud backup is not connected.</span></div></div></section><section id="collection"><div class="collection-heading"><div><span class="eyebrow">THE COLLECTION</span><h2 id="collection-title">Story library</h2><p id="collection-subtitle">Listen, review or prepare a story for learning.</p></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find a story…" aria-label="Find a story"></label></div><div class="filter-row"><div class="tabs">${["All stories", "Malawi", "Zambia"].map((s, i) => `<button data-filter="${s}" class="tab ${i === 0 ? "selected" : ""}">${s}</button>`).join("")}</div><button id="import" class="quiet">+ Import audio</button><input type="file" id="audio-file" accept="audio/*" hidden></div><div id="story-grid" class="story-grid"></div><button class="text-button" id="legacy-toggle" hidden>Earlier recordings</button></section><section class="values" hidden></section><footer><span>Pamchenga · A living memory, carried together.</span><span>Chichewa & Nyanja · Malawi & Zambia</span></footer></main></div><div id="toast" role="status"></div><dialog id="capture-dialog"><form id="capture-form"><div class="dialog-top"><span class="eyebrow">ADD TO THE CIRCLE</span><button type="button" class="close" data-close="capture-dialog" aria-label="Close">×</button></div><h2>Every story starts with a voice.</h2><p class="muted">Record with the storyteller’s permission. Rituals and ambient sounds are preserved.</p><div class="recorder"><div class="record-orb" id="record-orb">●</div><strong id="record-time">00:00</strong><span id="record-status">Take a moment. Gather your circle.</span><button type="button" id="toggle-record" class="button primary">Start recording</button></div><label>Story title<input name="title" required maxlength="160" placeholder="Give this memory a name"></label><div class="form-row"><label>Storyteller<input name="storyteller" required maxlength="120" placeholder="Who carries this story?"></label><label>Location<input name="location" required maxlength="160" placeholder="Village, city, country"></label></div><div class="form-row"><label>Language<select aria-label="Language" name="language" required><option value="">Choose language</option>${focusLanguageOptions()}</select></label><label>Recording country<select name="sourceCountry"><option value="">Not specified</option><option>Malawi</option><option>Zambia</option></select></label></div><label>Spoken variety (optional)<input name="speechVariety" maxlength="120" placeholder="Self-described dialect or local variety"></label><label>Community license<select aria-label="Community license" name="license"><option>Community Tribal Copyright</option><option>CC BY-NC-SA 4.0</option></select></label>${consentFields()}<p id="capture-error" class="error" role="alert"></p><button id="save" class="button primary wide" type="submit" disabled>Save story on this device</button></form></dialog><dialog id="detail-dialog"><div id="detail"></div></dialog>`;
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) =>
   document.querySelector<T>(selector)!;
 attachConsentNotices(
@@ -107,43 +92,54 @@ attachConsentNotices(
       .value as Story["license"],
 );
 mountLearningPanel(download);
+const learningPanel = document.querySelector<HTMLElement>(".learning-panel")!;
+const toolsPanel = document.createElement("details");
+toolsPanel.className = "heritage-tools";
+toolsPanel.innerHTML =
+  "<summary>Educator tools and project information</summary>";
+learningPanel.before(toolsPanel);
+toolsPanel.append(learningPanel);
 function launchClassroom() {
-  void openClassroom(download).catch((e) =>
+  void openClassroom(download, probeDuration, async () => {
+    stories = await getStories();
+    render();
+  }).catch((e) =>
     toast(e instanceof Error ? e.message : "Could not open classroom."),
   );
 }
 $("#open-classroom").onclick = launchClassroom;
 $("#desktop-classroom").onclick = launchClassroom;
-const shell = mountShell({
-  record: () => $("#new-record").click(),
-  classroom: launchClassroom,
-  importAudio: () => $("#import").click(),
-  review: (id) => {
-    const s = stories.find((x) => x.id === id);
-    if (s)
-      openReview(s, async () => {
-        stories = await getStories();
-        render();
-      });
-  },
-  open: (id) => {
-    const s = stories.find((x) => x.id === id);
-    if (s) showStory(s);
-  },
-});
+$("#home-classroom").onclick = launchClassroom;
+$("#hero-import").onclick = () => $("#import").click();
 function render() {
-  shell.update(stories);
-  updateLearningMetrics(stories);
-  $("#story-total").textContent = String(stories.length);
-  $("#nav-count").textContent = String(stories.length);
+  const focused = stories.filter(isFocusStory);
+  const earlier = stories.filter((s) => !isFocusStory(s));
+  const list = legacy ? earlier : focused;
+  updateLearningMetrics(focused);
+  $("#story-total").textContent = String(focused.length);
   $("#minutes-total").textContent =
-    `${Math.round(stories.reduce((n, s) => n + s.duration, 0) / 60)} min`;
+    `${Math.round(focused.reduce((n, s) => n + s.duration, 0) / 60)} min`;
   $("#language-total").textContent = String(
-    new Set(stories.map((s) => s.language.toLocaleLowerCase())).size,
+    new Set(focused.map((s) => s.language.toLocaleLowerCase())).size,
   );
-  const visible = stories.filter(
+  const legacyButton = $("#legacy-toggle");
+  legacyButton.hidden = earlier.length === 0 && !legacy;
+  legacyButton.textContent = legacy
+    ? "Back to Chichewa & Nyanja library"
+    : `Earlier recordings (${earlier.length})`;
+  $("#collection-title").textContent = legacy
+    ? "Earlier recordings"
+    : "Story library";
+  $("#collection-subtitle").textContent = legacy
+    ? "Preserved from the previous collection; not part of the focused classroom library."
+    : "Listen, review or prepare a story for learning.";
+  document.querySelectorAll<HTMLElement>("[data-filter]").forEach((b) => {
+    b.hidden = legacy;
+    b.classList.toggle("selected", b.dataset.filter === filter);
+  });
+  const visible = list.filter(
     (s) =>
-      (filter === "All stories" || s.region === filter) &&
+      (legacy || filter === "All stories" || s.sourceCountry === filter) &&
       `${s.title} ${s.storyteller} ${sourceDescription(s)}`
         .toLocaleLowerCase()
         .includes(search.toLocaleLowerCase()),
@@ -152,23 +148,15 @@ function render() {
     ? visible
         .map(
           (s) =>
-            `<button class="story-card" data-story="${s.id}"><div class="card-art"><span>◌</span><div class="sound-bars">${Array.from({ length: 25 }, (_, i) => `<i style="height:${12 + ((i * 17) % 43)}px"></i>`).join("")}</div><b>▶</b></div><div class="card-info"><div class="card-meta">${esc(s.region)} <span>· ${clock(s.duration)}</span></div><h3>${esc(s.title)}</h3><p>${esc(s.storyteller)} · ${esc(s.language)}</p><div class="card-bottom"><span>● Saved on device</span><span>${new Date(s.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span></div></div></button>`,
+            `<button class="story-card" data-story="${esc(s.id)}"><div class="card-art"><div class="sound-bars">${Array.from({ length: 21 }, (_, i) => `<i style="height:${12 + ((i * 17) % 38)}px"></i>`).join("")}</div><b>▶</b></div><div class="card-info"><div class="card-meta">${esc(sourceDescription(s))} <span>· ${clock(s.duration)}</span></div><h3>${esc(s.title)}</h3><p>${esc(s.storyteller)}</p><div class="card-bottom"><span>● Saved on device</span><span>${new Date(s.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short" })}</span></div></div></button>`,
         )
         .join("")
-    : `<div class="empty-state"><div class="empty-symbol">◎</div><h3>${stories.length ? "No stories found" : "Your circle is ready. Bring a story."}</h3><p>${stories.length ? "Try another language, title, or region." : "An elder’s wisdom, a childhood tale, a song passed down.<br>Your first story is the beginning of a living collection."}</p><button class="text-button" id="empty-action">${stories.length ? "Clear filters" : "Record your first story"} <span>→</span></button></div>`;
+    : `<div class="empty-state"><div class="empty-symbol">◌</div><h3>${list.length ? "No matching stories" : "The library is waiting for its first story."}</h3><p>${list.length ? "Try another title, storyteller or country." : "Record or import a real Chichewa or Nyanja story to begin."}</p><button class="text-button" id="empty-action">${list.length ? "Clear filters" : "Collect a story"} →</button></div>`;
   $("#empty-action")?.addEventListener("click", () => {
-    if (stories.length) {
+    if (list.length) {
       filter = "All stories";
       search = "";
       $<HTMLInputElement>("#search").value = "";
-      document
-        .querySelectorAll("[data-filter]")
-        .forEach((el) =>
-          el.classList.toggle(
-            "selected",
-            el.getAttribute("data-filter") === filter,
-          ),
-        );
       render();
     } else openCapture();
   });
@@ -179,21 +167,14 @@ function render() {
         (el.onclick = () =>
           showStory(stories.find((s) => s.id === el.dataset.story)!)),
     );
-  if (current === "Cultural atlas") renderAtlas();
 }
-function renderAtlas() {
-  $("#story-grid").innerHTML = [
-    "Southern Africa",
-    "East Africa",
-    "Central Africa",
-    "West Africa",
-  ]
-    .map(
-      (region) =>
-        `<div class="atlas-card"><span>◎</span><h3>${region}</h3><p>${region === "Southern Africa" ? "“Padangokhala!” · “Tilitonse!”" : region === "East Africa" ? "“Hadithi Hadithi!” · “Hadithi Njoo!”" : region === "Central Africa" ? "No openings listed yet. Add them with storytellers." : "“Alo o!” · “Olo o!”"}</p><strong>${stories.filter((s) => s.region === region).length} stories in your circle</strong></div>`,
-    )
-    .join("");
-}
+$("#legacy-toggle").onclick = () => {
+  legacy = !legacy;
+  filter = "All stories";
+  search = "";
+  $<HTMLInputElement>("#search").value = "";
+  render();
+};
 function openCapture() {
   pending = undefined;
   pendingHash = undefined;
@@ -321,9 +302,9 @@ $<HTMLFormElement>("#capture-form").addEventListener("submit", async (e) => {
       title: String(f.get("title")).trim(),
       storyteller: String(f.get("storyteller")).trim(),
       location: String(f.get("location")).trim(),
-      language: String(f.get("language")).trim(),
+      language: requireFocusLanguage(String(f.get("language")).trim()),
       ...captureSpeechMetadata(f),
-      region: String(f.get("region")) as Region,
+      region: "Southern Africa",
       license: String(f.get("license")) as Story["license"],
       createdAt: new Date().toISOString(),
       duration,
@@ -405,7 +386,7 @@ function showStory(s: Story) {
   if (playbackUrl) URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(s.audio);
   $("#detail").innerHTML =
-    `<div class="dialog-top"><span class="eyebrow">A STORY IN YOUR CIRCLE</span><button class="close" id="close-detail" aria-label="Close">×</button></div><h2>${esc(s.title)}</h2><p class="muted">${esc(s.storyteller)} · ${esc(s.location)}</p><audio controls src="${playbackUrl}"></audio><div class="detail-tags"><span>${esc(sourceDescription(s))}</span><span>${esc(s.region)}</span><span>Saved on device</span></div>${speechResearchFamily(s.language) ? '<p class="muted small-text">Chichewa and Nyanja varieties share the research code <b>nya</b>. Their names and cultural context stay as recorded. No validated automatic transcription model for these varieties is enabled yet.</p>' : ""}<h3>Story passport</h3><p class="muted">Original audio fingerprint · SHA-256</p><code class="hash">${s.audioSha256}</code><p class="notice">C2PA signature pending. This fingerprint verifies file integrity; a configured C2PA signer is required for certified provenance and device signatures.</p><p class="muted">${esc(s.license)}</p><label>Transcript or storyteller’s notes<textarea id="transcript" rows="4" placeholder="Keep native spellings, tone marks, chants, and songs intact.">${esc(s.transcript)}</textarea></label><p class="muted small-text">Your notes stay separate from the Whisper draft below. Wisdom extraction still needs a localized model.</p><div id="ritual-tags">${ritualTagsHtml(s.ritualTags)}</div><div class="detail-actions"><button class="button primary" id="save-notes">Save notes</button><button class="button secondary" id="open-review">Listen and correct</button><button class="button secondary" id="open-translations">Translate the story</button><button class="button secondary" id="export-audio">Export audio</button><button class="button secondary" id="export-manifest">Export passport</button></div><form id="own-copy-form"><p class="muted small-text">Return the unchanged original audio and unsigned passport together. This does not authorize third-party sharing.</p><label class="consent"><input type="checkbox" name="returnToStoryteller" required> I am returning this copy to the storyteller or their claimed authorized representative, not sharing it with others.</label><button class="button secondary" type="submit">Give the storyteller their copy</button><p id="own-copy-status" role="status" class="small-text"></p></form><button class="text-button" id="sync-story">Queue for backup →</button><p class="muted small-text">Sync needs a configured /api/stories service. Queued stories stay on this device until acknowledged.</p><section class="consent-editor"><h3>Storyteller consent</h3><p class="muted small-text">Legacy stories have no recorded authorization. Preserve the story locally, and confirm each permitted use before sharing, backup or teaching. Consent updates are recorded on this device.</p><div id="consent-summary">${consentSummaryHtml(s)}</div><form id="consent-update-form">${consentFields(s.consent)}<button class="button secondary" type="submit">Save consent record</button><p id="consent-update-status" role="status"></p></form></section><button class="text-button danger" id="delete-story">Delete story from this device</button>`;
+    `<div class="dialog-top"><span class="eyebrow">A STORY IN YOUR CIRCLE</span><button class="close" id="close-detail" aria-label="Close">×</button></div><h2>${esc(s.title)}</h2><p class="muted">${esc(s.storyteller)} · ${esc(s.location)}</p><audio controls src="${playbackUrl}"></audio><div class="detail-tags"><span>${esc(sourceDescription(s))}</span><span>Saved on device</span></div>${speechResearchFamily(s.language) ? '<p class="muted small-text">The original language and voice are preserved. Automatic Chichewa/Nyanja transcription is not validated; use the human review tools.</p>' : ""}<h3>Story passport</h3><p class="muted">Original audio fingerprint · SHA-256</p><code class="hash">${s.audioSha256}</code><p class="notice">C2PA signature pending. This fingerprint verifies file integrity; a configured C2PA signer is required for certified provenance and device signatures.</p><p class="muted">${esc(s.license)}</p><label>Transcript or storyteller’s notes<textarea id="transcript" rows="4" placeholder="Keep native spellings, tone marks, chants, and songs intact.">${esc(s.transcript)}</textarea></label><p class="muted small-text">Your notes stay separate from the Whisper draft below. Wisdom extraction still needs a localized model.</p><div id="ritual-tags">${ritualTagsHtml(s.ritualTags)}</div><div class="detail-actions"><button class="button primary" id="save-notes">Save notes</button><button class="button secondary" id="open-review">Listen and correct</button><button class="button secondary" id="open-translations">Translate the story</button><button class="button secondary" id="export-audio">Export audio</button><button class="button secondary" id="export-manifest">Export passport</button></div><form id="own-copy-form"><p class="muted small-text">Return the unchanged original audio and unsigned passport together. This does not authorize third-party sharing.</p><label class="consent"><input type="checkbox" name="returnToStoryteller" required> I am returning this copy to the storyteller or their claimed authorized representative, not sharing it with others.</label><button class="button secondary" type="submit">Give the storyteller their copy</button><p id="own-copy-status" role="status" class="small-text"></p></form><button class="text-button" id="sync-story">Queue for backup →</button><p class="muted small-text">Sync needs a configured /api/stories service. Queued stories stay on this device until acknowledged.</p><section class="consent-editor"><h3>Storyteller consent</h3><p class="muted small-text">Legacy stories have no recorded authorization. Preserve the story locally, and confirm each permitted use before sharing, backup or teaching. Consent updates are recorded on this device.</p><div id="consent-summary">${consentSummaryHtml(s)}</div><form id="consent-update-form">${consentFields(s.consent)}<button class="button secondary" type="submit">Save consent record</button><p id="consent-update-status" role="status"></p></form></section><button class="text-button danger" id="delete-story">Delete story from this device</button>`;
   attachLearningEditor(s, download, async (updated) => {
     s = updated;
     stories = await getStories();
@@ -597,25 +578,13 @@ document.querySelectorAll<HTMLButtonElement>("[data-nav]").forEach(
   (el) =>
     (el.onclick = () => {
       current = el.dataset.nav!;
+      legacy = false;
       document
         .querySelectorAll("[data-nav]")
         .forEach((e) => e.classList.toggle("active", e === el));
-      $("#crumb").textContent = current;
-      $("#page-title").textContent =
-        current === "My circle" ? "Welcome to your circle." : current;
-      $("#collection-title").textContent =
-        current === "Cultural atlas"
-          ? "Across the continent"
-          : current === "Story passports"
-            ? "Your stories, with a traceable origin"
-            : "Around the circle";
-      $("#collection-subtitle").textContent =
-        current === "Story passports"
-          ? "Open a story to inspect its audio fingerprint and export its unsigned passport."
-          : "Your stories, safe and close to home.";
+      $("#home-panel").hidden = current !== "Home";
       render();
-      if (current !== "My circle")
-        $("#collection").scrollIntoView({ behavior: "smooth", block: "start" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }),
 );
 async function requestSync() {
@@ -636,7 +605,7 @@ async function requestSync() {
 function connection() {
   const online = navigator.onLine;
   $("#connection").innerHTML =
-    `<i class="${online ? "" : "offline"}"></i> ${online ? "Online · local-first" : "Offline · still gathering"}`;
+    `<i class="${online ? "" : "offline"}"></i> ${online ? "Local collection" : "Offline · local"}`;
   if (online) void requestSync().catch(() => {});
 }
 window.setInterval(() => {

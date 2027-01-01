@@ -48,6 +48,42 @@ export async function saveStory(story: Story): Promise<void> {
     };
   });
 }
+/** Quick classroom import preserves the original and cannot supersede an existing consent record. */
+export async function saveClassroomImport(story: Story): Promise<void> {
+  requirePermission(story, "store");
+  requirePermission(story, "teach");
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("stories", "readwrite");
+    const store = tx.objectStore("stories");
+    let duplicate = false;
+    const read = store.getAll();
+    read.onsuccess = () => {
+      duplicate = (read.result as Story[]).some(
+        (s) => s.audioSha256 === story.audioSha256,
+      );
+      if (duplicate) tx.abort();
+      else store.add(migrateStory(story));
+    };
+    tx.oncomplete = () => {
+      db.close();
+      resolve();
+    };
+    tx.onabort = () => {
+      db.close();
+      reject(
+        duplicate
+          ? Error(
+              "This original already exists. Close and reopen Classroom to select the existing recording.",
+            )
+          : (tx.error ?? Error("Could not save audio on this device.")),
+      );
+    };
+    tx.onerror = () => {
+      /* Terminal abort handles errors. */
+    };
+  });
+}
 /** Delete a story together with any sync or transcription jobs that reference it, in one transaction. */
 export async function deleteStory(id: string): Promise<void> {
   const db = await openDatabase();
