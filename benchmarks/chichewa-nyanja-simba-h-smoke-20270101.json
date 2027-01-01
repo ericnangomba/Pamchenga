@@ -1,0 +1,33 @@
+{
+  "model": "UBC-NLP/Simba-H, pinned 1a4231724b6510c6c8fdb367c839040df152a45a",
+  "model_sha256": "4bd01b633fc5af37d2d3c9d95ea9275fe8b0fe10d0b04bba04f42520b02d2c35",
+  "model_card_license": "CC BY 4.0; upstream training and base-model terms require review before deployment",
+  "runtime": "torch 2.9.1+cpu, transformers 4.57.6, CPU 2 threads",
+  "Malawi_FLEURS": {
+    "count": 12,
+    "ref_words": 233,
+    "word_errors": 200,
+    "ref_chars": 1464,
+    "char_errors": 391,
+    "audio_seconds": 212.39999999999998,
+    "inference_seconds": 73.11329272599914,
+    "empty_outputs": 0,
+    "wer": 0.8583690987124464,
+    "cer": 0.26707650273224043
+  },
+  "Zambia_Zambezi_Voice": {
+    "count": 12,
+    "ref_words": 223,
+    "word_errors": 108,
+    "ref_chars": 1332,
+    "char_errors": 134,
+    "audio_seconds": 193.29887500000004,
+    "inference_seconds": 61.60483156299915,
+    "empty_outputs": 0,
+    "wer": 0.484304932735426,
+    "cer": 0.1006006006006006
+  },
+  "caveat": "Same small read-speech subsets as first diagnostic; Zambia only two test voice groups; model trained on SimbaBench, test/pretraining overlap not independently checked; no production or storytelling validation. Restricted source retained locally only.",
+  "fleurs_tsv_sha256": "bc14e15ab99e5f2abe729565429c942d80946a50e0ef82ad04af68899335da6a",
+  "zambia_tsv_sha256": "2ae15a5c37d602c22a5ca32d19ae64dc877ba3033632da18866677451d2cfc11"
+}

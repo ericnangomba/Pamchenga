@@ -1,0 +1,22 @@
+{
+  "source": "University of Zambia Zambezi Voice Nyanja test, pinned f422cd077188e9c9dfeb311c0c49399d3d1ede7d",
+  "license_note": "Source paper CC BY-NC-ND 4.0. Standalone noncommercial diagnostic only; no recordings, reference/hypothesis text or derivatives in results.",
+  "selection": "First six rows per each of two test voice groups in pinned test TSV; not representative of Zambia or oral storytelling.",
+  "test_voice_groups": 2,
+  "tsv_sha256": "2ae15a5c37d602c22a5ca32d19ae64dc877ba3033632da18866677451d2cfc11",
+  "model_sha256": "440facfa94ed53cd132aca02db450f36e8fc0cdf2af3c5d80021921df7f18cff",
+  "tokens_sha256": "14aab5cabf425ea1a5efdce2bcb74a24f836947baeab52cfb720eacd28492974",
+  "runtime": "sherpa-onnx 2.0.4 CPU, 2 threads; unconditioned quantized Meta Omnilingual CTC v2 300M",
+  "aggregate": {
+    "count": 12,
+    "ref_words": 223,
+    "word_errors": 133,
+    "ref_chars": 1332,
+    "char_errors": 143,
+    "audio_seconds": 193.29887500000004,
+    "inference_seconds": 173.7548338699994,
+    "empty_outputs": 0,
+    "wer": 0.5964125560538116,
+    "cer": 0.10735735735735735
+  }
+}

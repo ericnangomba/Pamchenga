@@ -22,6 +22,12 @@ export function createManifest(story: Story) {
     author: { "@type": "Person", name: story.storyteller },
     contentLocation: { "@type": "Place", name: story.location },
     inLanguage: story.language,
+    ...(story.sourceCountry
+      ? { "pam:sourceCountry": story.sourceCountry }
+      : {}),
+    ...(story.speechVariety
+      ? { "pam:speechVariety": story.speechVariety }
+      : {}),
     license: story.license,
     dateCreated: story.createdAt,
     "pam:region": story.region,

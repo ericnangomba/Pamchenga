@@ -81,3 +81,9 @@ Pamchenga's **Classroom** workspace is a device-local, teacher-controlled story 
 See [Chichewa ASR benchmark](benchmarks/README.md) for reproducible evaluation instructions and limits. This is a separate research task and does not change the protected Whisper service or claim support for all African languages.
 
 For field evaluation and adoption, see the [proposed classroom pilot guide](docs/CLASSROOM-PILOT.md).
+
+### Malawi and Zambia
+
+The Classroom workspace now offers country-specific suggested learning areas and school stages: Malawi P-Class/lower primary and Zambia ECE (ages 3–5)/Grades 1–3. The teacher selects the education country separately from the speaker's recording origin. Zambia's Ministry of Education publishes [ECE syllabi](https://www.edu.gov.zm/wp-content/uploads/2025/02/EARLY-CHILDHOOD-EDUCATION-Syllabi-3-to-5-Year-5-02-2024-FINAL-CORRECTED-FOR-PRINTING-23.pdf#page=6), [lower-primary syllabi](https://www.edu.gov.zm/wp-content/uploads/2025/04/LOWER-PRIMARY-SYLLABI-GRADE-1-3-FINAL-CAMERA-REDY-1.pdf#page=9) and [Cinyanja teaching modules](https://www.edu.gov.zm/?page_id=1142). These links inform the suggested areas, not official alignment or approval. Learners gather around the original voice, with educator-reviewed age suitability and local sharing permissions intact.
+
+Record the chosen language name as spoken: Chichewa, Nyanja, Cinyanja, Chinyanja or any other label. The optional country and self-described variety accompany the original fingerprint and textual review. The names share a research code (`nya`) for model evaluation, not a replacement for the speaker's identity or an API language hint. Translation/localization between the recorded names remains possible, but independently reviewed with cultural context. Old records do not acquire inferred origins. The current app does not claim validated automatic Chichewa or Zambian Nyanja transcription.

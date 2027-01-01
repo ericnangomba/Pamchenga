@@ -11,6 +11,8 @@ export function reviewedSource(story: Story): TranslationSource | undefined {
   return {
     audioSha256: story.audioSha256,
     language: story.language,
+    ...(story.sourceCountry ? { sourceCountry: story.sourceCountry } : {}),
+    ...(story.speechVariety ? { speechVariety: story.speechVariety } : {}),
     signoff: { ...r.signoff },
     segments: r.segments.map(({ id, start, end, text, note }) => ({
       id,

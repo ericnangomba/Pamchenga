@@ -1,19 +1,51 @@
-import type { ClassroomProfile, Story } from "./types";
+import type {
+  ClassroomCountry,
+  ClassroomStage,
+  LearningArea,
+  ClassroomProfile,
+  Story,
+} from "./types";
 import { permitted, requirePermission } from "./consent";
 import { approvedTranslations, reviewedSource } from "./translation";
 import { exportLesson, validateLearningCard } from "./agents/learning";
+import { sourceDescription } from "./languages";
 
-export const classroomStages = [
+export const classroomCountries = ["Malawi", "Zambia"] as const;
+const malawiStages = [
   "P-Class",
   "Lower primary (Standards 1–2)",
   "Lower primary (Standards 3–4)",
 ] as const;
-export const learningAreas = [
+const zambiaStages = [
+  "Early childhood (ages 3–5)",
+  "Lower primary (Grades 1–3)",
+] as const;
+const malawiAreas = [
   "Oral Language Development",
   "Chichewa",
   "English",
   "Arts",
 ] as const;
+const zambiaAreas = [
+  "Literacy and Language (Zambian languages)",
+  "Literacy and Language (English)",
+  "Creative and Technology Studies",
+] as const;
+// An omitted country means an existing Malawi-profile card, not the recording's origin.
+export const classroomCountry = (profile: ClassroomProfile): ClassroomCountry =>
+  profile.country ?? "Malawi";
+export function classroomStagesFor(
+  country: ClassroomCountry,
+): readonly ClassroomStage[] {
+  return country === "Zambia" ? zambiaStages : malawiStages;
+}
+export function learningAreasFor(
+  country: ClassroomCountry,
+): readonly LearningArea[] {
+  return country === "Zambia" ? zambiaAreas : malawiAreas;
+}
+export const classroomStages = [...malawiStages, ...zambiaStages];
+export const learningAreas = [...malawiAreas, ...zambiaAreas];
 export const heritageKinds = [
   "Folktale",
   "Proverb",
@@ -24,11 +56,14 @@ export const heritageKinds = [
 
 export function validateClassroomProfile(profile: ClassroomProfile) {
   if (
-    !classroomStages.includes(profile.stage) ||
-    !learningAreas.includes(profile.area) ||
+    !classroomCountries.includes(classroomCountry(profile)) ||
+    !classroomStagesFor(classroomCountry(profile)).includes(profile.stage) ||
+    !learningAreasFor(classroomCountry(profile)).includes(profile.area) ||
     !heritageKinds.includes(profile.kind)
   )
-    throw Error("Choose a class stage, learning area and oral heritage type.");
+    throw Error(
+      "Choose a class stage and learning area for the selected country, plus oral heritage type.",
+    );
   if (
     !Number.isInteger(profile.minutes) ||
     profile.minutes < 1 ||
@@ -76,12 +111,14 @@ export function exportClassroomHandout(story: Story, translationId?: string) {
     exportLesson(story),
     "",
     "## Classroom preparation",
+    `Education profile: ${classroomCountry(profile)}`,
+    `Original voice: ${sourceDescription(story)}`,
     `Class: ${profile.stage}`,
     `Learning area: ${profile.area}`,
     `Oral heritage: ${profile.kind}`,
     `Duration: ${profile.minutes} minutes`,
     `Suitability reviewed by ${profile.educator} (local attestation).`,
-    "Proposed curriculum fit; not Ministry or MIE approved.",
+    "Proposed supplementary curriculum fit; not approved by either education authority.",
     "",
     "## Story circle",
     "Gather learners and introduce the storyteller. Listen to the unchanged voice. Discuss, retell or perform the teacher's activity. Observe participation without requiring individual pupil data.",

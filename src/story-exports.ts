@@ -1,6 +1,7 @@
 import { zipSync, strToU8 } from "fflate";
 import { requirePermission } from "./consent";
 import { approvedTranslations } from "./translation";
+import { sourceDescription } from "./languages";
 import { createManifest } from "./agents/provenance-agent";
 import type { Story } from "./types";
 
@@ -57,7 +58,7 @@ export function sharedTranslation(story: Story, id: string): string {
     `# ${story.title}`,
     "",
     `Storyteller: ${story.consent?.attribution?.trim() || story.storyteller}`,
-    `Original language: ${story.language}`,
+    `Original language: ${sourceDescription(story)}`,
     `Translation language: ${t.language}`,
     `Original audio SHA-256: ${story.audioSha256}`,
     `Native review: ${t.source.signoff.reviewer} (local attestation)`,

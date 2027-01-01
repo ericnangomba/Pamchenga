@@ -21,3 +21,26 @@ Collect a held-out, permissioned adult speaker corpus with a fluent human refere
 ## Actual exploratory run — 1 January 2027
 
 [Machine-readable result](chichewa-omni-ctc-v2-smoke-20270101.json): 12 public FLEURS test recordings, 212.4 seconds of audio. Local CPU inference 177.86 seconds (about 0.84× audio duration), **57.51% normalized word error rate, 13.66% non-space character error rate, one empty prediction**. This is only an exploratory first-distinct-ID sample on a quantized, unconditioned CTC model; no published or independent field accuracy claim. It is not acceptable as a default educational transcription model. Do not integrate this candidate into production; benchmark Simba-S and SunflowerASR against the same sources where model weights, resource limits and rights permit, and then test held-out, permissioned storytelling. Human native-language review remains mandatory. No paid API, child voice, protected recording or private dataset was used.
+
+## Zambian Nyanja research comparator
+
+Do not conflate a Chichewa model score with Zambia. The [University of Zambia Speech Lab](https://github.com/unza-speech-lab/zambezi-voice) publishes a separate Nyanja read-speech test corpus; its [Interspeech paper](https://www.isca-archive.org/interspeech_2023/sikasote23_interspeech.html) states CC BY-NC-ND 4.0. Use only a standalone noncommercial research diagnostic, without redistributing audio/reference/prediction text, training on test material, or embedding these data in a product. For the pinned [Zambezi Voice Nyanja](https://github.com/unza-speech-lab/zambezi-voice-nyanja/tree/f422cd077188e9c9dfeb311c0c49399d3d1ede7d) `nya/test.tsv` (SHA-256 `2ae15a5c37d602c22a5ca32d19ae64dc877ba3033632da18866677451d2cfc11`, 428 rows), the smoke selects the first six entries from each of two pseudonymous voice groups. Download only those matching WAVs into a local research folder, use the same pinned Omni CTC model, then run:
+
+```sh
+python benchmarks/nyanja_zambia_smoke.py --model /path/model.int8.onnx --tokens /path/tokens.txt --tsv /path/test.tsv --audio-dir /path/audio --out /path/results.json
+```
+
+The result is aggregate only. The two-voice sample intentionally balances groups and cannot represent Nyanja dialect diversity. Further research: the [fine-tuned Omni CTC 300M v2](https://huggingface.co/ai4good-labyrinth/omniASR-CTC-300M-v2-chichewa) authors report 36.53% WER FLEURS vs 61.93% Zambezi, emphasizing a country/domain-specific holdout. [BuzzASR/nyanja](https://huggingface.co/BuzzASR/nyanja) reports 40.68% WER on FLEURS; no Zambian performance established by that result. Simba-S's base [SeamlessM4T-v2](https://huggingface.co/facebook/seamless-m4t-v2-large) is noncommercial despite Simba-S's card label, so research use only until upstream rights are clear; weight size and CPU/GPU requirements matter. No model provider is enabled by the Zambia UI changes.
+
+Actual two-country diagnostic (same quantized CPU Omni CTC 300M v2 model): Malawi first 12 FLEURS clips 134/233 word edits (57.51% WER), 13.66% CER; Zambia 12 Zambezi Voice clips from 2 voice groups 133/223 word edits (**59.64% WER**), 143/1332 non-space character edits (10.74% CER), zero empty outputs, 173.75 s inference on 193.30 s source audio. [Zambia aggregate result](nyanja-zambia-omni-ctc-v2-smoke-20270101.json). Both fail the release gate. A research-family code is not evidence of equal performance or classroom-safe accuracy. No restricted audio, references or predictions are included in the repository.
+
+### Second actual model: smaller Simba-H, paired test
+
+[UBC-NLP/Simba-H](https://huggingface.co/UBC-NLP/Simba-H/tree/1a4231724b6510c6c8fdb367c839040df152a45a) (94M HuBERT, model card CC BY 4.0; upstream rights still need review) was loaded locally with torch 2.9.1+cpu, Transformers 4.57.6, no custom remote code and weights-only load. We ran the **same** 12 Malawi and 12 Zambia clips, same normalization; all four model/country cells are measured, not pooled. [Result JSON](chichewa-nyanja-simba-h-smoke-20270101.json).
+
+| Candidate | Malawi Chichewa FLEURS (12 clips) | Zambia Nyanja Zambezi Voice (12 clips) |
+|---|---:|---:|
+| Meta Omni CTC 300M v2 INT8 | 57.51% WER / 13.66% CER | 59.64% WER / 10.74% CER |
+| Simba-H 94M CPU | 85.84% WER / 26.71% CER | 48.43% WER / 10.06% CER |
+
+Simba-H uses 73.11 s and 61.60 s inference respectively, excluding loading, and produces no empty outputs on these 24 clips. It improves the Zambia subset's WER but worsens the Malawi subset, so reject both candidates as default educational models. These are small read-speech diagnostic samples, not real storytelling or population accuracy estimates; possible training/test overlap is unverified (Simba-H was trained on SimbaBench, which includes Zambezi). No real user/child audio, source text, restricted data or model weights are distributed. For reproduction, create the local model folder from the pinned model files, with `torch==2.9.1+cpu`, `transformers==4.57.6`, numpy and ffmpeg, and run `benchmarks/bilingual_simba_h.py --model-dir ... --fleurs-archive ... --fleurs-tsv ... --zambia-tsv ... --zambia-audio-dir ... --out ...`. Follow the noncommercial Zambezi research terms. Proceed with a larger, rights-cleared candidate and independent consented adult speech before any ASR integration.

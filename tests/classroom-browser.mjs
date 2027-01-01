@@ -21,11 +21,18 @@ audio.writeUInt16LE(2, 32);
 audio.writeUInt16LE(16, 34);
 audio.write("data", 36);
 audio.writeUInt32LE(audio.length - 44, 40);
-for (const { width, mobile } of [
-  { width: 320, mobile: true },
-  { width: 390, mobile: true },
-  { width: 1280, mobile: false },
+for (const { width, mobile, country } of [
+  { width: 320, mobile: true, country: "Malawi" },
+  { width: 390, mobile: true, country: "Malawi" },
+  { width: 1280, mobile: false, country: "Malawi" },
+  { width: 390, mobile: true, country: "Zambia" },
+  { width: 1280, mobile: false, country: "Zambia" },
 ]) {
+  const zambia = country === "Zambia";
+  const language = zambia ? "Cinyanja" : "Chichewa";
+  const targetLanguage = zambia ? "Chichewa" : "English";
+  const stage = zambia ? "Early childhood (ages 3–5)" : "P-Class";
+  const area = zambia ? "Creative and Technology Studies" : "Arts";
   const context = await browser.newContext({
     viewport: { width, height: 800 },
     isMobile: mobile,
@@ -65,7 +72,13 @@ for (const { width, mobile } of [
   await page.getByLabel("Story title").fill("Synthetic lesson");
   await page.getByLabel("Storyteller", { exact: true }).fill("Test Teller");
   await page.getByLabel("Location", { exact: true }).fill("Test location");
-  await page.getByLabel("Language", { exact: true }).fill("Chichewa");
+  await page.getByLabel("Language", { exact: true }).fill(language);
+  if (zambia) {
+    await page.locator('[name="sourceCountry"]').selectOption("Zambia");
+    await page
+      .locator('[name="speechVariety"]')
+      .fill("Self-described fixture variety");
+  }
   const capture = page.locator("#capture-form");
   await capture.getByLabel("Person giving consent").fill("Test Teller");
   for (const re of [
@@ -82,11 +95,25 @@ for (const { width, mobile } of [
   await tr.locator("#translation-close").click();
   // Prepare an audio-only lesson, without any native transcript yet.
   const form = det.locator("#lesson-form");
-  await form.locator('[name="classStage"]').selectOption("P-Class");
-  await form.locator('[name="learningArea"]').selectOption("Arts");
+  await expect(form.locator('[name="classCountry"]')).toHaveValue(country);
+  if (zambia) {
+    assert.equal(
+      await form
+        .locator('[name="classStage"] option')
+        .filter({ hasText: "P-Class" })
+        .count(),
+      0,
+    );
+    await form.locator('[name="classCountry"]').selectOption("Malawi");
+    await form.locator('[name="classStage"]').selectOption("P-Class");
+    await form.locator('[name="classCountry"]').selectOption("Zambia");
+    await expect(form.locator('[name="classStage"]')).toHaveValue("");
+  }
+  await form.locator('[name="classStage"]').selectOption(stage);
+  await form.locator('[name="learningArea"]').selectOption(area);
   await form.locator('[name="heritageKind"]').selectOption("Folktale");
   await form.locator('[name="educator"]').fill("Test Teacher");
-  await form.locator('[name="audience"]').fill("P-Class");
+  await form.locator('[name="audience"]').fill(stage);
   await form.locator('[name="objective"]').fill("Retell orally");
   await form.locator('[name="discussionQuestion"]').fill("What did you hear?");
   await form.locator('[name="activity"]').fill("Draw a scene");
@@ -98,8 +125,14 @@ for (const { width, mobile } of [
   );
   await det.locator("#close-detail").click();
   await openClass();
+  await cls
+    .locator("#classroom-country")
+    .selectOption(zambia ? "Malawi" : "Zambia");
+  await expect(cls.locator("[data-classroom-story]")).toHaveCount(0);
+  await cls.locator("#classroom-country").selectOption(country);
   await cls.locator("[data-classroom-story]").click();
   await expect(cls).toContainText("Teach using the original voice only");
+  await expect(cls).toContainText(language);
   await expect(cls.locator("#classroom-translation option")).toHaveCount(1);
   await cls.locator("#classroom-close").click();
   // Native review, then separate translation.
@@ -117,7 +150,7 @@ for (const { width, mobile } of [
   await rv.waitFor({ state: "hidden" });
   await det.locator("#open-translations").click();
   await expect(tr.locator("#translation-form")).toBeVisible();
-  await tr.locator('[name="language"]').fill("English");
+  await tr.locator('[name="language"]').fill(targetLanguage);
   await tr.locator('[name="translator"]').fill("Test Author");
   await tr.locator('[name="origin"]').selectOption("imported-ai-draft");
   await tr.locator('[name="text"]').fill("Synthetic translation draft");
@@ -165,7 +198,7 @@ for (const { width, mobile } of [
   await expect(cls.locator("#classroom-translation option")).toHaveCount(2);
   await cls
     .locator("#classroom-translation")
-    .selectOption({ label: "English · reviewed" });
+    .selectOption({ label: `${targetLanguage} · reviewed` });
   await expect(cls.locator("#classroom-translation-text")).toContainText(
     "Synthetic translation corrected",
   );
@@ -179,6 +212,12 @@ for (const { width, mobile } of [
   const handout = await downloaded;
   const text = await readFile(await handout.path(), "utf8");
   assert.match(text, /Synthetic translation corrected/);
+  assert.ok(text.includes(`Education profile: ${country}`));
+  assert.ok(text.includes(`Original voice: ${language}`));
+  if (zambia)
+    assert.ok(
+      text.includes("Cinyanja · Zambia · Self-described fixture variety"),
+    );
   assert.doesNotMatch(text, /Synthetic translation draft/);
   assert.match(
     text,
@@ -215,7 +254,7 @@ for (const { width, mobile } of [
   await cls.locator("#classroom-close").click();
   assert.deepEqual(errors, []);
   console.log(
-    `PASS classroom and translation ${width}px offline, review gates, original hash and withdrawal`,
+    `PASS ${country} classroom and translation ${width}px offline, review gates, original hash and withdrawal`,
   );
   await context.close();
 }

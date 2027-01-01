@@ -29,6 +29,9 @@ export interface Story {
   storyteller: string;
   location: string;
   language: string;
+  /** Optional self-described origin; never inferred from the language name. */
+  sourceCountry?: "Malawi" | "Zambia" | "Other";
+  speechVariety?: string;
   region: Region;
   license: "CC BY-NC-SA 4.0" | "Community Tribal Copyright";
   createdAt: string;
@@ -136,6 +139,8 @@ export interface TranscriptReview {
 export interface TranslationSource {
   audioSha256: string;
   language: string;
+  sourceCountry?: Story["sourceCountry"];
+  speechVariety?: string;
   signoff: ReviewSignoff;
   segments: {
     id: string;
@@ -160,10 +165,23 @@ export interface StoryTranslation {
   review?: { reviewer: string; reviewedAt: string; statement: string };
 }
 export type ClassroomStage =
-  "P-Class" | "Lower primary (Standards 1–2)" | "Lower primary (Standards 3–4)";
+  | "P-Class"
+  | "Lower primary (Standards 1–2)"
+  | "Lower primary (Standards 3–4)"
+  | "Early childhood (ages 3–5)"
+  | "Lower primary (Grades 1–3)";
 export type LearningArea =
-  "Oral Language Development" | "Chichewa" | "English" | "Arts";
+  | "Oral Language Development"
+  | "Chichewa"
+  | "English"
+  | "Arts"
+  | "Literacy and Language (Zambian languages)"
+  | "Literacy and Language (English)"
+  | "Creative and Technology Studies";
+export type ClassroomCountry = "Malawi" | "Zambia";
 export interface ClassroomProfile {
+  /** Omitted only on old cards written for the Malawi classroom profile. */
+  country?: ClassroomCountry;
   stage: ClassroomStage;
   area: LearningArea;
   kind:

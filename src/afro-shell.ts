@@ -1,5 +1,6 @@
 import type { Story } from "./types";
 import { stage, statusLine } from "./review";
+import { sourceDescription, speechResearchFamily } from "./languages";
 type Tab = "home" | "stories" | "passed" | "atlas";
 const KEY = "pamchenga.answered";
 const esc = (s: string) =>
@@ -95,7 +96,7 @@ export function mountShell(actions: {
   document.body.append(root);
   const main = root.querySelector<HTMLElement>("#a-main")!;
   const tile = (s: Story) =>
-    `<button class="a-tile ${hues[hash(s.language + s.region) % hues.length]}" data-id="${s.id}"><span class="a-lang">${esc(s.language)}</span><span class="a-tines">${tines(s.id, 11, 52)}</span><strong>${esc(s.title)}</strong><em>${esc(s.storyteller)} · ${clock(s.duration)}</em><span class="a-play">▶</span></button>`;
+    `<button class="a-tile ${hues[hash(s.language + s.region) % hues.length]}" data-id="${s.id}"><span class="a-lang">${esc(sourceDescription(s))}</span><span class="a-tines">${tines(s.id, 11, 52)}</span><strong>${esc(s.title)}</strong><em>${esc(s.storyteller)} · ${clock(s.duration)}</em><span class="a-play">▶</span></button>`;
   const empty = (t: string, b: string) =>
     `<div class="a-empty"><div class="a-pulse"><i></i><i></i><i></i></div><h3>${t}</h3><p>${b}</p><button class="a-cta" data-act="rec">Record a voice</button></div>`;
   function draw() {
@@ -128,7 +129,7 @@ export function mountShell(actions: {
         e.regions.add(x.region);
         byLang.set(k, e);
       });
-      main.innerHTML = `<h2 class="a-title">Languages and regions</h2><p class="a-sub">The circle is open to every language and dialect. Region is where a story is gathered, never a limit on its language.</p><h3 class="a-h">Regions</h3><div class="a-list">${REGIONS.map((r, i) => `<div class="a-region r${i}"><span class="a-tines">${tines(r, 15, 40)}</span><strong>${r}</strong><em>${openings[r] ? esc(openings[r]) : "No openings listed yet. Add them with storytellers."}</em><small>${openings[r] ? "Openings are inherited from the app's list and not yet reviewed with storytellers. " : ""}${list.filter((x) => x.region === r).length} in your circle.</small></div>`).join("")}</div><h3 class="a-h">Languages in your circle</h3>${byLang.size ? `<div class="a-list">${[...byLang].map(([l, e]) => `<div class="a-line"><span class="a-badge ${hues[hash(l) % hues.length]}">${esc(l.slice(0, 1).toUpperCase())}</span><span><strong>${esc(l)}</strong><em>${e.n} ${e.n === 1 ? "story" : "stories"} · ${esc([...e.regions].map((r) => r.replace(" Africa", "")).join(", "))}</em><em class="a-asr">${hasHint(l) ? "Recording and notes. A transcription language hint exists; accuracy is not verified." : "Recording and notes. No transcription hint yet; automatic detection may be tried and can be wrong."}</em></span></div>`).join("")}</div>` : '<p class="a-sub">Languages appear here as stories are saved.</p>'}`;
+      main.innerHTML = `<h2 class="a-title">Languages and regions</h2><p class="a-sub">The circle is open to every language and dialect. Region is where a story is gathered, never a limit on its language.</p><h3 class="a-h">Regions</h3><div class="a-list">${REGIONS.map((r, i) => `<div class="a-region r${i}"><span class="a-tines">${tines(r, 15, 40)}</span><strong>${r}</strong><em>${openings[r] ? esc(openings[r]) : "No openings listed yet. Add them with storytellers."}</em><small>${openings[r] ? "Openings are inherited from the app's list and not yet reviewed with storytellers. " : ""}${list.filter((x) => x.region === r).length} in your circle.</small></div>`).join("")}</div><h3 class="a-h">Languages in your circle</h3>${byLang.size ? `<div class="a-list">${[...byLang].map(([l, e]) => `<div class="a-line"><span class="a-badge ${hues[hash(l) % hues.length]}">${esc(l.slice(0, 1).toUpperCase())}</span><span><strong>${esc(l)}</strong><em>${e.n} ${e.n === 1 ? "story" : "stories"} · ${esc([...e.regions].map((r) => r.replace(" Africa", "")).join(", "))}</em><em class="a-asr">${speechResearchFamily(l) ? "Preserved as chosen. Shared nya research family; no validated automatic model is enabled." : hasHint(l) ? "Recording and notes. A transcription language hint exists; accuracy is not verified." : "Recording and notes. No transcription hint yet; automatic detection may be tried and can be wrong."}</em></span></div>`).join("")}</div>` : '<p class="a-sub">Languages appear here as stories are saved.</p>'}`;
     }
   }
   root.addEventListener("click", (e) => {
