@@ -41,17 +41,13 @@ for (const [w, mobile] of [
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base);
-  if (mobile) {
-    await page.locator("#a-drum").click();
-    await page.locator("#a-entry").waitFor({ state: "hidden" });
-  }
   await page
     .locator("#audio-file")
     .setInputFiles({ name: "r.wav", mimeType: "audio/wav", buffer: wav });
   await page.getByLabel("Story title").fill("Review synthetic");
   await page.getByLabel("Storyteller", { exact: true }).fill("Test Teller");
   await page.getByLabel("Location", { exact: true }).fill("Test town");
-  await page.getByLabel("Language", { exact: true }).fill("Lingala");
+  await page.getByLabel("Language", { exact: true }).selectOption("Cinyanja");
   const f = page.locator("#capture-form");
   await f.getByLabel("Person giving consent").fill("Test Teller");
   for (const re of [
@@ -61,13 +57,8 @@ for (const [w, mobile] of [
   ])
     await f.getByRole("checkbox", { name: re }).check();
   await page.getByRole("button", { name: "Save story on this device" }).click();
-  if (mobile) {
-    await page.locator("[data-t=passed]").click();
-    await page.locator(".a-rv").first().click();
-  } else {
-    await page.locator(".story-card").click();
-    await page.locator("#open-review").click();
-  }
+  await page.locator(".story-card").click();
+  await page.locator("#open-review").click();
   const dlg = page.locator("#review-dialog");
   await dlg.waitFor();
   assert.match(
@@ -134,18 +125,8 @@ for (const [w, mobile] of [
   await dlg.locator("#rv-close").click();
   // persisted
   await page.reload();
-  if (mobile) {
-    await page.locator("[data-t=passed]").click();
-    assert.match(
-      await page.locator(".a-line").first().innerText(),
-      /Text checked by Test Teller/,
-    );
-    await page.screenshot({ path: `${out}/r-${w}-passed.png` });
-    await page.locator(".a-rv").first().click();
-  } else {
-    await page.locator(".story-card").click();
-    await page.locator("#open-review").click();
-  }
+  await page.locator(".story-card").click();
+  await page.locator("#open-review").click();
   await dlg.waitFor();
   assert.equal(
     await dlg.locator("[data-text]").first().inputValue(),

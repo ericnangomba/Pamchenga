@@ -1,11 +1,11 @@
 {
   "id": "/",
-  "name": "Pamchenga \u2014 The Digital Sand Circle",
+  "name": "Pamchenga | African Oral Heritage & Learning",
   "short_name": "Pamchenga",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f3eb",
-  "theme_color": "#243f35",
+  "background_color": "#f8f5ef",
+  "theme_color": "#30433e",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -111,8 +111,8 @@ try {
       title: "Pilot fixture",
       storyteller: "Test storyteller",
       location: "Test location",
-      region: "West Africa",
-      language: "Yoruba",
+      region: "Southern Africa",
+      language: "Chichewa",
       license: "Community Tribal Copyright",
       createdAt: new Date().toISOString(),
       duration: 30,
@@ -167,7 +167,7 @@ try {
     .selectOption("large-v3");
   await page
     .getByLabel("Whisper language hint", { exact: true })
-    .selectOption("yo");
+    .selectOption("auto");
   await page.locator("#whisper-form [name=consent]").check();
   await context.setOffline(true);
   await page
@@ -316,8 +316,8 @@ try {
           title: "Oversized original",
           storyteller: "Fixture",
           location: "Test location",
-          region: "West Africa",
-          language: "Yoruba",
+          region: "Southern Africa",
+          language: "Chichewa",
           license: "Community Tribal Copyright",
           createdAt: new Date().toISOString(),
           duration: 180,

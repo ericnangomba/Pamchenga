@@ -118,3 +118,17 @@
 #translation-player audio {
   width: 100%;
 }
+
+/* A short, single-column teacher entry; native file picker is opened by the visible button. */
+#classroom-dialog .classroom-file {
+  display: none;
+}
+#classroom-start > label {
+  margin: 1rem 0 0.45rem;
+}
+#classroom-start #classroom-import {
+  margin: 0.5rem 0;
+}
+#classroom-start fieldset {
+  margin-top: 0.7rem;
+}

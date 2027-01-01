@@ -129,8 +129,8 @@ try {
       title: "Native-language fixture",
       storyteller: "Test storyteller",
       location: "Test location",
-      region: "West Africa",
-      language: "Yoruba",
+      region: "Southern Africa",
+      language: "Chichewa",
       license: "Community Tribal Copyright",
       createdAt: new Date().toISOString(),
       duration: 40,
@@ -170,7 +170,7 @@ try {
     .selectOption("large-v3");
   await page
     .getByLabel("Whisper language hint", { exact: true })
-    .selectOption("yo");
+    .selectOption("auto");
   await page
     .getByRole("button", { name: "Queue Whisper transcription", exact: true })
     .click();
