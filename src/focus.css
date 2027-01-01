@@ -105,13 +105,18 @@ body {
   isolation: isolate;
   min-height: 320px;
   padding: 48px clamp(24px, 5vw, 72px);
-  background: #2a1a12;
-  color: #f6e7c6;
+  background: #f6e7c6;
+  border: 1px solid #e4c898;
+  color: #2a1a12;
   border-radius: 5px;
 }
 .heritage-intro .eyebrow {
   letter-spacing: 2.3px;
   color: #f2a81d;
+  display: inline-block;
+  background: #2a1a12;
+  padding: 6px 9px;
+  border-radius: 3px;
   font-size: 10px;
   font-weight: 700;
 }
@@ -127,7 +132,7 @@ body {
 .heritage-intro p {
   font-size: 16px;
   line-height: 1.65;
-  color: #f6e7c6;
+  color: #6c5140;
   max-width: 530px;
   margin-bottom: 24px;
 }
@@ -145,6 +150,11 @@ body {
   width: 30px;
   height: 1px;
   background: #f2a81d;
+}
+.ritual span {
+  background: #2a1a12;
+  padding: 6px 9px;
+  border-radius: 3px;
 }
 .heritage-seal {
   z-index: -1;
