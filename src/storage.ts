@@ -1,4 +1,5 @@
 import { migrateStory, permitted, requirePermission } from "./consent";
+import { confirmTranslation, saveDraft, type DraftInput } from "./translation";
 import { hostedWhisper, maxTranscriptionBytes } from "./transcription-config";
 import { tagTranscriptOpenings } from "./agents/opening-agent";
 import type {
@@ -7,6 +8,10 @@ import type {
   SyncJob,
   TranscriptionJob,
   WhisperModel,
+  TranslationSource,
+  StoryTranslation,
+  LearningCard,
+  TranscriptReview,
 } from "./types";
 export function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -147,6 +152,83 @@ export function updateStoryMetadata(
   return mutateStory(id, (story) => migrateStory({ ...story, ...changes }));
 }
 
+/** Protect the native reviewer from stale writes in another window. */
+export function saveTranscriptReview(
+  id: string,
+  review: TranscriptReview,
+  expected?: TranscriptReview,
+): Promise<Story> {
+  return mutateStory(id, (story) => {
+    if (JSON.stringify(story.review) !== JSON.stringify(expected))
+      throw Error(
+        "Native review changed in another window. Close and reopen before saving; your unsaved edits were not applied.",
+      );
+    return { ...story, review };
+  });
+}
+
+/** Update one translation against its latest revision and the current native source atomically. */
+export function saveTranslationDraft(
+  id: string,
+  source: TranslationSource,
+  input: DraftInput,
+  expected?: Pick<StoryTranslation, "id" | "revision">,
+): Promise<Story> {
+  return mutateStory(id, (story) => {
+    const previous = expected
+      ? story.translations?.find((t) => t.id === expected.id)
+      : undefined;
+    if (expected && (!previous || previous.revision !== expected.revision))
+      throw Error(
+        "Translation changed in another window. Reopen it before saving.",
+      );
+    const next = saveDraft(story, source, input, previous);
+    return {
+      ...story,
+      translations: [
+        ...(story.translations ?? []).filter((t) => t.id !== next.id),
+        next,
+      ],
+    };
+  });
+}
+export function reviewTranslation(
+  id: string,
+  expected: Pick<StoryTranslation, "id" | "revision">,
+  reviewer: string,
+  attested: boolean,
+): Promise<Story> {
+  return mutateStory(id, (story) => {
+    const current = story.translations?.find((t) => t.id === expected.id);
+    if (!current || current.revision !== expected.revision)
+      throw Error(
+        "Translation changed in another window. Reopen it before reviewing.",
+      );
+    const next = confirmTranslation(story, current, reviewer, attested);
+    return {
+      ...story,
+      translations: story.translations!.map((t) =>
+        t.id === next.id ? next : t,
+      ),
+    };
+  });
+}
+
+/** Do not overwrite a newer lesson card from another editor. */
+export function saveLearningCard(
+  id: string,
+  learning: LearningCard,
+  expected?: LearningCard,
+): Promise<Story> {
+  return mutateStory(id, (story) => {
+    if (JSON.stringify(story.learning) !== JSON.stringify(expected))
+      throw Error(
+        "Learning card changed in another window. Reopen before saving.",
+      );
+    return { ...story, learning };
+  });
+}
+
 /** Append history from the current stored record, never a stale dialog snapshot. */
 export function updateConsentRecord(
   id: string,
@@ -195,14 +277,21 @@ async function mutateStory(
     const store = tx.objectStore("stories");
     const request = store.get(id);
     let updated: Story | undefined;
+    let failure: Error | undefined;
     request.onsuccess = () => {
       if (!request.result) {
         tx.abort();
         return;
       }
-      updated = change(migrateStory(request.result as Story));
-      store.put(updated);
-      if (cancelBackup) tx.objectStore("queue").delete(id);
+      try {
+        updated = change(migrateStory(request.result as Story));
+        store.put(updated);
+        if (cancelBackup) tx.objectStore("queue").delete(id);
+      } catch (error) {
+        failure =
+          error instanceof Error ? error : Error("Could not save changes.");
+        tx.abort();
+      }
     };
     tx.oncomplete = () => {
       db.close();
@@ -214,7 +303,9 @@ async function mutateStory(
     };
     tx.onabort = () => {
       db.close();
-      reject(tx.error ?? new Error("The original story is unavailable."));
+      reject(
+        failure ?? tx.error ?? new Error("The original story is unavailable."),
+      );
     };
   });
 }

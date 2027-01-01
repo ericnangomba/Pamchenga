@@ -128,6 +128,7 @@ export function signOff(
     updatedAt: now.toISOString(),
     editedSinceSignoff: undefined,
     signoff: {
+      revision: crypto.randomUUID(),
       reviewer: reviewer.trim().slice(0, 120),
       role,
       confirmedAt: now.toISOString(),
@@ -199,6 +200,6 @@ export function reviewSummary(r: TranscriptReview) {
     reviewer: r.signoff?.reviewer ?? null,
     reviewerRole: r.signoff?.role ?? null,
     confirmedAt: r.signoff?.confirmedAt ?? null,
-    note: "Records who listened and checked. Not proof of accuracy. No translation review is recorded.",
+    note: "Records who listened and checked. Not proof of accuracy. Translation review is recorded separately.",
   };
 }

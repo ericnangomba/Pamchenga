@@ -24,3 +24,6 @@ jobs:
             sleep 1
           done
           node tests/browser.mjs
+          node tests/review-browser.mjs
+          node tests/classroom-browser.mjs
+          node tests/shell-mobile.mjs

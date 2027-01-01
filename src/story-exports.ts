@@ -1,5 +1,7 @@
 import { zipSync, strToU8 } from "fflate";
 import { requirePermission } from "./consent";
+import { approvedTranslations } from "./translation";
+import { sourceDescription } from "./languages";
 import { createManifest } from "./agents/provenance-agent";
 import type { Story } from "./types";
 
@@ -42,4 +44,34 @@ export async function storytellerCopy(story: Story): Promise<Blob> {
     ),
   });
   return new Blob([new Uint8Array(files)], { type: "application/zip" });
+}
+
+/** Wider-audience distribution is independent of classroom use and requires current review. */
+export function sharedTranslation(story: Story, id: string): string {
+  requirePermission(story, "share");
+  const t = approvedTranslations(story).find((item) => item.id === id);
+  if (!t)
+    throw Error(
+      "Only a translation reviewed against the current native transcript may be shared.",
+    );
+  return [
+    `# ${story.title}`,
+    "",
+    `Storyteller: ${story.consent?.attribution?.trim() || story.storyteller}`,
+    `Original language: ${sourceDescription(story)}`,
+    `Translation language: ${t.language}`,
+    `Original audio SHA-256: ${story.audioSha256}`,
+    `Native review: ${t.source.signoff.reviewer} (local attestation)`,
+    `Translation draft author: ${t.translator}`,
+    `Independent bilingual review: ${t.review!.reviewer} (local attestation, ${t.review!.reviewedAt})`,
+    `License: ${story.license}`,
+    `Community conditions: ${story.consent?.notes?.trim() || "None recorded."}`,
+    `Benefit conditions: ${story.consent?.benefitConditions?.trim() || "None recorded."}`,
+    "",
+    t.text,
+    "",
+    `Cultural context: ${t.culturalContext || "None supplied."}`,
+    "",
+    "Original audio is separate and unchanged. This translation is human-reviewed but not independently verified. Use only within the recorded sharing permission and community conditions.",
+  ].join("\n");
 }

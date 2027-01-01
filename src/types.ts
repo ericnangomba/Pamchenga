@@ -29,6 +29,9 @@ export interface Story {
   storyteller: string;
   location: string;
   language: string;
+  /** Optional self-described origin; never inferred from the language name. */
+  sourceCountry?: "Malawi" | "Zambia" | "Other";
+  speechVariety?: string;
   region: Region;
   license: "CC BY-NC-SA 4.0" | "Community Tribal Copyright";
   createdAt: string;
@@ -47,6 +50,7 @@ export interface Story {
   learning?: LearningCard;
   transcription?: TranscriptionResult;
   review?: TranscriptReview;
+  translations?: StoryTranslation[];
 }
 export interface Segment {
   start: number;
@@ -69,6 +73,7 @@ export interface LearningCard {
   activity: string;
   sessionsDelivered: number;
   classroomPermission: boolean;
+  classroom?: ClassroomProfile;
 }
 
 export type WhisperModel = "large-v3" | "turbo";
@@ -112,6 +117,7 @@ export interface ReviewSegment {
   note?: string;
 }
 export interface ReviewSignoff {
+  revision?: string;
   reviewer: string;
   role: ReviewerRole;
   confirmedAt: string;
@@ -127,4 +133,64 @@ export interface TranscriptReview {
   updatedAt: string;
   signoff?: ReviewSignoff;
   editedSinceSignoff?: boolean;
+}
+
+/** A human-attested native transcript revision, not independently verified truth. */
+export interface TranslationSource {
+  audioSha256: string;
+  language: string;
+  sourceCountry?: Story["sourceCountry"];
+  speechVariety?: string;
+  signoff: ReviewSignoff;
+  segments: {
+    id: string;
+    start: number;
+    end: number;
+    text: string;
+    culturalNote: string;
+  }[];
+}
+export interface StoryTranslation {
+  id: string;
+  revision: string;
+  source: TranslationSource;
+  language: string;
+  translator: string;
+  origin: "human-authored" | "imported-ai-draft";
+  initialDraft: string;
+  text: string;
+  culturalContext: string;
+  unresolved: boolean;
+  updatedAt: string;
+  review?: { reviewer: string; reviewedAt: string; statement: string };
+}
+export type ClassroomStage =
+  | "P-Class"
+  | "Lower primary (Standards 1–2)"
+  | "Lower primary (Standards 3–4)"
+  | "Early childhood (ages 3–5)"
+  | "Lower primary (Grades 1–3)";
+export type LearningArea =
+  | "Oral Language Development"
+  | "Chichewa"
+  | "English"
+  | "Arts"
+  | "Literacy and Language (Zambian languages)"
+  | "Literacy and Language (English)"
+  | "Creative and Technology Studies";
+export type ClassroomCountry = "Malawi" | "Zambia";
+export interface ClassroomProfile {
+  /** Omitted only on old cards written for the Malawi classroom profile. */
+  country?: ClassroomCountry;
+  stage: ClassroomStage;
+  area: LearningArea;
+  kind:
+    | "Folktale"
+    | "Proverb"
+    | "Riddle"
+    | "Oral performance"
+    | "Other oral tradition";
+  minutes: number;
+  educator: string;
+  suitable: boolean;
 }

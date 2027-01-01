@@ -1,0 +1,120 @@
+#desktop-classroom {
+  width: 100%;
+  text-align: left;
+}
+#classroom-dialog,
+#translation-dialog {
+  max-width: min(740px, calc(100vw - 24px));
+  overflow-wrap: anywhere;
+}
+#classroom-dialog audio {
+  width: 100%;
+}
+#classroom-dialog .classroom-filters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.classroom-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 1rem 0;
+}
+.classroom-card {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  width: 100%;
+  color: inherit;
+  background: #fffdfa;
+  border: 1px solid #d9c9b4;
+  border-radius: 12px;
+  padding: 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+.classroom-card strong {
+  font-size: 1.15rem;
+}
+.classroom-card small {
+  color: #665343;
+}
+.classroom-card:hover,
+.classroom-card:focus-visible {
+  border-color: #a45626;
+}
+.classroom-step,
+.translation-review,
+.translation-source,
+.classroom-profile {
+  border: 1px solid #d9c9b4;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.classroom-step > span {
+  color: #895029;
+  letter-spacing: 0.1em;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.classroom-step h3,
+.classroom-step h4 {
+  margin-top: 0.8rem;
+}
+.translation-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.translation-choices button[aria-pressed="true"] {
+  border-color: #8d4a25;
+}
+.translation-text,
+.translation-source p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.translation-source summary,
+.classroom-step summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.translation-source > div {
+  margin-top: 0.8rem;
+  border-top: 1px solid #d9c9b4;
+  padding-top: 0.5rem;
+}
+.a-classroom {
+  border: 1px solid #d9c9b4;
+  border-radius: 18px;
+  padding: 1rem;
+}
+.a-classroom .a-h {
+  margin-top: 0;
+}
+.a-classroom p {
+  margin: 0.25rem 0 0.8rem;
+}
+#translation-dialog button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  #classroom-dialog .classroom-filters {
+    grid-template-columns: 1fr;
+  }
+  #classroom-dialog,
+  #translation-dialog {
+    max-width: calc(100vw - 16px);
+  }
+  .translation-choices {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+#translation-player audio {
+  width: 100%;
+}
