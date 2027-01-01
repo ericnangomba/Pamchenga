@@ -78,3 +78,6 @@ Eric clarified rebranding means UI/UX/layout, not renaming, and removal of regio
 
 ## Restore original visual identity (1 January, owner correction)
 Eric explicitly said all functional changes apply but not the layout and theme. Restore the pre-redesign original desktop and mobile shells, exact CSS and theme colors, original logo and entry interaction. Keep approved descriptor, the narrowed source language options, country selection instead of regional recording, legacy archive and classroom quick-open. Remove only Atlas content/navigation that conflicts with narrowed scope; keep the original bottom navigation and layout style. No data deletion, source rewriting, cloud upload or new provider. Test both original phone and desktop entry points and same-origin offline update.
+
+## Logo-palette preview (1 January)
+Eric reviewed the simplified preview and now wants that layout with colours drawn from the actual Pamchenga logo. Keep the approved original logo, simplified preview structure and all currently working scope/consent/classroom functionality. Use cocoa (#2A1A12), brick (#A8301B), amber (#F2A81D), sand (#E4C898) and cream (#F6E7C6), with restrained lighter surfaces for readability. Verify desktop/mobile views, contrast, all regression tests and Netlify review preview. Leave live original theme unchanged until owner approves this new preview.

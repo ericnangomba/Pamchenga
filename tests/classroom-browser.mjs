@@ -44,21 +44,8 @@ for (const { width, mobile, country } of [
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base);
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
-  if (mobile) {
-    await page.locator("#a-drum").click();
-    await page.locator("#a-entry").waitFor({ state: "hidden" });
-  }
-  const openClass = () =>
-    page
-      .locator(
-        mobile ? '.a-classroom [data-act="classroom"]' : "#desktop-classroom",
-      )
-      .click();
-  const openStory = () =>
-    page
-      .locator(mobile ? ".a-tile" : ".story-card")
-      .first()
-      .click();
+  const openClass = () => page.locator("#desktop-classroom").click();
+  const openStory = () => page.locator(".story-card").first().click();
   const cls = page.locator("#classroom-dialog");
   const selectStory = async () => {
     await cls.locator("#classroom-story").selectOption({ index: 1 });

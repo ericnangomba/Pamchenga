@@ -4,8 +4,8 @@
   "short_name": "Pamchenga",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f3eb",
-  "theme_color": "#243f35",
+  "background_color": "#fcf6ea",
+  "theme_color": "#2a1a12",
   "icons": [
     {
       "src": "/icon-192.png",
