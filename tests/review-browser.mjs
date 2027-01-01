@@ -41,6 +41,10 @@ for (const [w, mobile] of [
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base);
+  if (mobile) {
+    await page.locator("#a-drum").click();
+    await page.locator("#a-entry").waitFor({ state: "hidden" });
+  }
   await page
     .locator("#audio-file")
     .setInputFiles({ name: "r.wav", mimeType: "audio/wav", buffer: wav });
@@ -57,7 +61,10 @@ for (const [w, mobile] of [
   ])
     await f.getByRole("checkbox", { name: re }).check();
   await page.getByRole("button", { name: "Save story on this device" }).click();
-  await page.locator(".story-card").click();
+  await page
+    .locator(mobile ? ".a-tile" : ".story-card")
+    .first()
+    .click();
   await page.locator("#open-review").click();
   const dlg = page.locator("#review-dialog");
   await dlg.waitFor();
@@ -125,7 +132,10 @@ for (const [w, mobile] of [
   await dlg.locator("#rv-close").click();
   // persisted
   await page.reload();
-  await page.locator(".story-card").click();
+  await page
+    .locator(mobile ? ".a-tile" : ".story-card")
+    .first()
+    .click();
   await page.locator("#open-review").click();
   await dlg.waitFor();
   assert.equal(
