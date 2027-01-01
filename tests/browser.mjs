@@ -279,7 +279,6 @@ try {
   await page.getByRole("button", { name: "Close", exact: true }).last().click();
   await page.reload();
   await page.locator(".story-card").waitFor();
-  await page.locator(".heritage-tools summary").click();
   assert.equal(await page.locator("#lessons-count").innerText(), "1");
   assert.equal(await page.locator("#sessions-count").innerText(), "2");
   await page.locator(".story-card").click();

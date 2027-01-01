@@ -41,12 +41,13 @@ for (const w of [320, 390]) {
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base);
-  assert.equal(await page.locator(".heritage-nav").isVisible(), true);
-  assert.match(
-    await page.locator(".heritage-brand").innerText(),
-    /AFRICAN ORAL HERITAGE & LEARNING/,
-  );
-  assert.equal(await page.locator("#a-entry").count(), 0);
+  await page.locator("#a-drum").click();
+  await page.locator("#a-entry").waitFor({ state: "hidden" });
+  await page.reload();
+  assert.equal(await page.locator("#a-entry").isHidden(), true);
+  assert.equal(await page.locator(".sidebar").isHidden(), true);
+  assert.equal(await page.locator(".a-tabs").isVisible(), true);
+  assert.equal(await page.locator('[data-t="atlas"]').count(), 0);
   // no horizontal overflow
   assert.ok(
     await page.evaluate(
@@ -55,7 +56,7 @@ for (const w of [320, 390]) {
     "no horizontal scroll " + w,
   );
   // record with fake mic
-  await page.locator("#new-record").click();
+  await page.locator("#a-rec").click();
   await page
     .getByRole("button", { name: "Start recording", exact: true })
     .click();
@@ -82,7 +83,7 @@ for (const w of [320, 390]) {
     await f.getByRole("checkbox", { name: re }).check();
   await page.screenshot({ path: `${out}/s-${w}-form.png` });
   await page.getByRole("button", { name: "Save story on this device" }).click();
-  await page.locator(".story-card").first().waitFor();
+  await page.locator(".a-tile").first().waitFor();
   // import a second synthetic audio
   await page
     .locator("#audio-file")
@@ -97,17 +98,20 @@ for (const w of [320, 390]) {
     await f.getByRole("checkbox", { name: re }).check();
   await page.getByRole("button", { name: "Save story on this device" }).click();
   await page.waitForFunction(
-    () => document.querySelectorAll(".story-card").length >= 2,
+    () => document.querySelectorAll(".a-tile").length >= 2,
   );
   await page.screenshot({ path: `${out}/s-${w}-home.png` });
   // bottom nav does not hide last content: scroll to end, last element bottom above tab bar top
-  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await page.evaluate(() =>
+    scrollTo({
+      top: document.documentElement.scrollHeight,
+      behavior: "instant",
+    }),
+  );
   const clear = await page.evaluate(() => {
-    const nav = document
-      .querySelector(".heritage-nav")
-      .getBoundingClientRect().top;
-    const last = [...document.querySelectorAll(".heritage-main > *")]
-      .pop()
+    const nav = document.querySelector(".a-tabs").getBoundingClientRect().top;
+    const last = document
+      .querySelector(".a-promise div:last-child span")
       .getBoundingClientRect().bottom;
     return nav - last;
   });
@@ -122,13 +126,13 @@ for (const w of [320, 390]) {
   );
   assert.equal(await f.locator('[name="region"]').count(), 0);
   await f.locator('[data-close="capture-dialog"]').click();
-  await page.locator('[data-nav="Library"]').click();
-  await page.locator('[data-filter="Zambia"]').click();
-  assert.equal(await page.locator(".story-card").count(), 1);
-  assert.match(await page.locator(".story-card").innerText(), /Cinyanja/i);
-  await page.locator('[data-filter="Malawi"]').click();
-  assert.equal(await page.locator(".story-card").count(), 1);
-  await page.locator('[data-filter="All stories"]').click();
+  await page.locator('[data-t="stories"]').click();
+  await page.locator('[data-country="Zambia"]').click();
+  assert.equal(await page.locator(".a-tile").count(), 1);
+  assert.match(await page.locator(".a-tile").innerText(), /Cinyanja/i);
+  await page.locator('[data-country="Malawi"]').click();
+  assert.equal(await page.locator(".a-tile").count(), 1);
+  await page.locator('[data-country="All"]').click();
   // Seed a historical unsupported source from a prior app version, then verify its original is retained and isolated.
   await page.evaluate(async () => {
     const db = await new Promise((resolve, reject) => {
@@ -159,30 +163,29 @@ for (const w of [320, 390]) {
   });
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".story-card").length === 2,
+    () => document.querySelectorAll(".a-tile").length === 2,
   );
+  await page.locator('[data-t="stories"]').click();
   assert.equal(
     await page
-      .locator(".story-card")
+      .locator(".a-tile")
       .filter({ hasText: "Earlier synthetic" })
       .count(),
     0,
   );
-  await page.locator("#legacy-toggle").click();
-  assert.equal(await page.locator(".story-card").count(), 1);
-  await page.locator(".story-card").click();
+  await page.locator('[data-legacy="1"]').click();
+  assert.equal(await page.locator(".a-tile").count(), 1);
+  await page.locator(".a-tile").click();
   assert.match(await page.locator(".hash").innerText(), /^[a-f0-9]{64}$/);
   await page.locator("#close-detail").click();
-  await page.locator("#legacy-toggle").click();
-  assert.equal(await page.locator(".story-card").count(), 2);
+  await page.locator('[data-legacy="1"]').click();
+  assert.equal(await page.locator(".a-tile").count(), 2);
   // listen tab, open detail, play, export
-  await page.locator('[data-nav="Library"]').click();
-  await page.locator(".story-card", { hasText: "Imported synthetic" }).click();
+  await page.locator('[data-t="stories"]').click();
+  await page.locator(".a-tile", { hasText: "Imported synthetic" }).click();
   await page.locator("#detail audio").waitFor();
   await page.getByRole("button", { name: "Close", exact: true }).last().click();
-  await page
-    .locator(".story-card", { hasText: "Synthetic test story" })
-    .click();
+  await page.locator(".a-tile", { hasText: "Synthetic test story" }).click();
   await page.locator("#detail audio").waitFor();
   assert.match(await page.locator(".hash").innerText(), /^[a-f0-9]{64}$/);
   const played = await page.evaluate(async () => {
@@ -210,8 +213,8 @@ for (const w of [320, 390]) {
     .click();
   assert.match((await dl).suggestedFilename(), /\.jsonld$/);
   await page.getByRole("button", { name: "Close", exact: true }).last().click();
-  await page.locator('[data-nav="Home"]').click();
-  await page.locator("#home-classroom").click();
+  await page.locator('[data-t="home"]').click();
+  await page.locator('.a-classroom [data-act="classroom"]').click();
   await page.locator("#classroom-dialog").waitFor({ state: "visible" });
   assert.equal(await page.locator("#classroom-dialog").isVisible(), true);
   // Earlier unsupported recordings never become classroom source options.
@@ -226,7 +229,7 @@ for (const w of [320, 390]) {
   // persistence across reload
   await page.reload();
   await page.waitForFunction(
-    () => document.querySelectorAll(".story-card").length >= 2,
+    () => document.querySelectorAll(".a-tile").length >= 2,
   );
   assert.deepEqual(errors, []);
   console.log("PASS shell at", w);
